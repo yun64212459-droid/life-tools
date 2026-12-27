@@ -1,0 +1,273 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>붉은돼지 생활 계산기 · 무료 계산기 모음</title>
+<meta name="description" content="아기 예방접종·이유식 계산기 등 누구나 무료로 바로 쓰는 생활 계산기 모음. 붉은돼지 블로그(semi2929.tistory.com)가 만듭니다.">
+<meta name="theme-color" content="#F6F7F9">
+<style>
+  :root {
+    --ground: #F6F7F9;
+    --card: #FFFFFF;
+    --fill: #EEF0F3;
+    --text: #111214;
+    --quiet: #5F6570;
+    --key: #111214;
+    --on-key: #FFFFFF;
+    --accent: #B42318;
+    --accent-bg: #FEECEB;
+    --radius-lg: 20px;
+    --radius-sm: 12px;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --ground: #101114;
+      --card: #1B1D22;
+      --fill: rgb(255 255 255 / .08);
+      --text: #F4F5F7;
+      --quiet: #B6BAC4;
+      --key: #F4F5F7;
+      --on-key: #111214;
+      --accent: #FF7B72;
+      --accent-bg: rgb(255 123 114 / .15);
+    }
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    background: var(--ground);
+    color: var(--text);
+    font-family: Pretendard, -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Noto Sans KR", system-ui, sans-serif;
+    word-break: keep-all;
+    overflow-wrap: break-word;
+    -webkit-tap-highlight-color: transparent;
+  }
+  .wrap {
+    max-width: 760px;
+    margin: 0 auto;
+    padding: 28px 16px 40px;
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+  }
+  .hero {
+    padding: 6px 4px 4px;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+  .brand {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 13px;
+    font-weight: 700;
+    color: var(--accent);
+    background: var(--accent-bg);
+    border-radius: 999px;
+    padding: 6px 12px;
+    align-self: flex-start;
+  }
+  .hero h1 {
+    margin: 0;
+    font-size: 28px;
+    font-weight: 800;
+    letter-spacing: -0.03em;
+    line-height: 1.2;
+  }
+  .hero p {
+    margin: 0;
+    font-size: 15px;
+    color: var(--quiet);
+    line-height: 1.55;
+  }
+  .section-label {
+    margin: 10px 2px 0;
+    font-size: 13px;
+    font-weight: 700;
+    color: var(--quiet);
+    letter-spacing: 0.01em;
+  }
+  .tool {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    background: var(--card);
+    border-radius: var(--radius-lg);
+    padding: 20px;
+  }
+  .tool-head {
+    display: flex;
+    align-items: flex-start;
+    gap: 12px;
+  }
+  .tool-icon {
+    flex: 0 0 auto;
+    width: 46px;
+    height: 46px;
+    border-radius: 14px;
+    background: var(--fill);
+    display: grid;
+    place-items: center;
+    font-size: 24px;
+    line-height: 1;
+  }
+  .tool-title {
+    margin: 0;
+    font-size: 19px;
+    font-weight: 800;
+    letter-spacing: -0.02em;
+    line-height: 1.3;
+  }
+  .tool-desc {
+    margin: 4px 0 0;
+    font-size: 14px;
+    color: var(--quiet);
+    line-height: 1.5;
+  }
+  .badges {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+  }
+  .badge {
+    font-size: 12px;
+    font-weight: 600;
+    color: var(--quiet);
+    background: var(--fill);
+    border-radius: 999px;
+    padding: 5px 10px;
+  }
+  .btn {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    min-height: 50px;
+    border-radius: var(--radius-sm);
+    background: var(--key);
+    color: var(--on-key);
+    text-decoration: none;
+    font-size: 16px;
+    font-weight: 700;
+    transition: transform 120ms ease-out, opacity 120ms ease-out;
+  }
+  .btn:active { transform: scale(.98); }
+  .tool.soon {
+    background: var(--fill);
+    box-shadow: none;
+  }
+  .tool.soon .tool-icon { background: var(--card); }
+  .soon-tag {
+    font-size: 12px;
+    font-weight: 700;
+    color: var(--quiet);
+    background: var(--card);
+    border-radius: 999px;
+    padding: 5px 10px;
+    align-self: flex-start;
+  }
+  .links {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+  .link-card {
+    display: flex;
+    flex-direction: column;
+    gap: 3px;
+    padding: 16px;
+    border-radius: var(--radius-sm);
+    background: var(--card);
+    color: var(--text);
+    text-decoration: none;
+    transition: transform 120ms ease-out;
+  }
+  .link-card:active { transform: scale(.98); }
+  .link-card strong { font-size: 15px; }
+  .link-card span { font-size: 13px; color: var(--quiet); line-height: 1.4; }
+  .footer-note {
+    font-size: 12px;
+    color: var(--quiet);
+    line-height: 1.55;
+    padding: 8px 2px 0;
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="hero">
+    <span class="brand">🐷 붉은돼지 생활 계산기</span>
+    <h1>무료 생활 계산기 모음</h1>
+    <p>로그인 없이, 설치 없이, 휴대폰 브라우저에서 바로 쓰는 생활 도구입니다. 입력한 내용은 내 기기에만 저장돼요.</p>
+  </header>
+
+  <div class="section-label">지금 쓸 수 있는 계산기</div>
+
+  <section class="tool" aria-label="아기 예방접종·이유식 계산기">
+    <div class="tool-head">
+      <div class="tool-icon" aria-hidden="true">💉</div>
+      <div>
+        <h2 class="tool-title">아기 예방접종·이유식 계산기</h2>
+        <p class="tool-desc">생년월일만 넣으면 2026년 질병관리청 표준예방접종 일정과 월령별 이유식 단계를 자동으로 계산해 줍니다.</p>
+      </div>
+    </div>
+    <div class="badges">
+      <span class="badge">2026 질병관리청 표준 일정</span>
+      <span class="badge">이유식 5단계</span>
+      <span class="badge">돌 전 금지 식품</span>
+      <span class="badge">기기에만 저장</span>
+    </div>
+    <a class="btn" href="./baby-vaccine/">계산기 열기 →</a>
+  </section>
+
+  <div class="section-label">준비 중인 계산기</div>
+
+  <section class="tool soon" aria-label="2027 복지·바우처 체커 (준비 중)">
+    <div class="tool-head">
+      <div class="tool-icon" aria-hidden="true">🧾</div>
+      <div>
+        <h2 class="tool-title">2027 복지·바우처 체커</h2>
+        <p class="tool-desc">가구 상황만 입력하면 받을 수 있는 지원금·바우처를 한 번에 찾아주는 도구를 준비하고 있어요.</p>
+      </div>
+    </div>
+    <span class="soon-tag">준비 중</span>
+  </section>
+
+  <section class="tool soon" aria-label="데이트 코스 뽑기 (준비 중)">
+    <div class="tool-head">
+      <div class="tool-icon" aria-hidden="true">🎲</div>
+      <div>
+        <h2 class="tool-title">데이트 코스 뽑기</h2>
+        <p class="tool-desc">지역과 분위기를 고르면 오늘 갈 코스를 뽑아주는 도구를 준비하고 있어요.</p>
+      </div>
+    </div>
+    <span class="soon-tag">준비 중</span>
+  </section>
+
+  <div class="section-label">함께 보면 좋은 글</div>
+
+  <div class="links">
+    <a class="link-card" href="https://semi2929.tistory.com/" target="_blank" rel="noopener">
+      <strong>붉은돼지 블로그 홈</strong>
+      <span>지원금 · 세금 · 스마트폰 활용법 · 집밥 요리 가이드 전체 보기</span>
+    </a>
+    <a class="link-card" href="https://semi2929.tistory.com/25" target="_blank" rel="noopener">
+      <strong>어린이 국가예방접종 총정리</strong>
+      <span>무료 필수 접종 18종, 혼동하기 쉬운 혼합백신·용어 풀이표까지 한눈에</span>
+    </a>
+    <a class="link-card" href="https://semi2929.tistory.com/24" target="_blank" rel="noopener">
+      <strong>영유아 시기별 지원금·돌봄 가이드</strong>
+      <span>부모급여·아동수당·보육료·건강검진 놓치지 않는 체크리스트</span>
+    </a>
+    <a class="link-card" href="https://nip.kdca.go.kr" target="_blank" rel="noopener">
+      <strong>질병관리청 예방접종도우미 (공식)</strong>
+      <span>실제 접종 이력 조회 및 지정 의료기관 찾기</span>
+    </a>
+  </div>
+
+  <p class="footer-note">이 페이지의 계산 결과는 참고용이며, 실제 접종 시기·지원 자격은 아이의 건강 상태나 가구 조건에 따라 달라질 수 있으니 담당 소아청소년과 전문의나 공식 기관에서 꼭 확인하세요. · 운영: <a href="https://semi2929.tistory.com/" target="_blank" rel="noopener" style="color:var(--quiet);">붉은돼지 블로그</a></p>
+</div>
+</body>
+</html>

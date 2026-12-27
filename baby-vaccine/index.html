@@ -1,0 +1,835 @@
+<!doctype html>
+<html lang="ko" data-wide>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>아기 예방접종·이유식 계산기</title>
+<style>
+  :root {
+    --ground: #F6F7F9;
+    --card: #FFFFFF;
+    --fill: #EEF0F3;
+    --text: #111214;
+    --quiet: #5F6570;
+    --faint: #8E94A0;
+    --key: #111214;
+    --on-key: #FFFFFF;
+    --ok: #137A4B;
+    --ok-bg: #E7F5EE;
+    --warn: #A35B00;
+    --warn-bg: #FEF3DF;
+    --danger: #B42318;
+    --danger-bg: #FEECEB;
+    --radius-lg: 20px;
+    --radius-sm: 12px;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --ground: #101114;
+      --card: #1B1D22;
+      --fill: rgb(255 255 255 / .08);
+      --text: #F4F5F7;
+      --quiet: #B6BAC4;
+      --faint: #7E8490;
+      --key: #F4F5F7;
+      --on-key: #111214;
+      --ok: #5BD496;
+      --ok-bg: rgb(91 212 150 / .14);
+      --warn: #FFB84D;
+      --warn-bg: rgb(255 184 77 / .14);
+      --danger: #FF7B72;
+      --danger-bg: rgb(255 123 114 / .15);
+    }
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    background: var(--ground);
+    color: var(--text);
+    font-family: Pretendard, -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Noto Sans KR", system-ui, sans-serif;
+    font-variant-numeric: tabular-nums;
+    word-break: keep-all;
+    overflow-wrap: break-word;
+    -webkit-tap-highlight-color: transparent;
+    padding-bottom: calc(84px + env(safe-area-inset-bottom));
+  }
+  .wrap {
+    max-width: 760px;
+    margin: 0 auto;
+    padding: 16px 16px 24px;
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+  }
+  .header {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    padding: 4px 2px 0;
+  }
+  .header h1 {
+    margin: 0;
+    font-size: 22px;
+    font-weight: 700;
+    letter-spacing: -0.02em;
+    line-height: 1.25;
+  }
+  .header p {
+    margin: 0;
+    font-size: 13px;
+    color: var(--quiet);
+    line-height: 1.45;
+  }
+  .card {
+    background: var(--card);
+    border-radius: var(--radius-lg);
+    padding: 18px;
+  }
+  .summary-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 10px;
+  }
+  .stat {
+    background: var(--fill);
+    border-radius: var(--radius-sm);
+    padding: 14px;
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    min-width: 0;
+  }
+  .stat-label {
+    font-size: 12px;
+    color: var(--quiet);
+  }
+  .stat-val {
+    font-size: 24px;
+    font-weight: 700;
+    letter-spacing: -0.02em;
+    line-height: 1.15;
+  }
+  .stat-val span {
+    font-size: 14px;
+    font-weight: 500;
+    color: var(--quiet);
+    margin-left: 2px;
+  }
+  .stat-sub {
+    font-size: 12px;
+    color: var(--quiet);
+    line-height: 1.35;
+  }
+  .dob-row {
+    display: flex;
+    gap: 8px;
+    align-items: center;
+    flex-wrap: wrap;
+    margin-top: 10px;
+  }
+  .dob-input {
+    appearance: none;
+    -webkit-appearance: none;
+    flex: 1 1 180px;
+    min-height: 46px;
+    padding: 0 14px;
+    border: none;
+    border-radius: var(--radius-sm);
+    background: var(--fill);
+    color: var(--text);
+    font: inherit;
+    font-size: 16px;
+    font-weight: 600;
+  }
+  .dob-input:focus {
+    outline: 2px solid var(--key);
+    outline-offset: -2px;
+  }
+  .btn {
+    appearance: none;
+    border: none;
+    border-radius: var(--radius-sm);
+    min-height: 46px;
+    padding: 0 14px;
+    font: inherit;
+    font-size: 14px;
+    font-weight: 600;
+    cursor: pointer;
+    background: var(--fill);
+    color: var(--text);
+    transition: transform 120ms ease-out, opacity 120ms ease-out;
+  }
+  .btn:active { transform: scale(.97); }
+  .btn-key {
+    background: var(--key);
+    color: var(--on-key);
+  }
+  .note {
+    margin-top: 10px;
+    font-size: 12px;
+    color: var(--quiet);
+    line-height: 1.45;
+  }
+  .filter-strip {
+    display: flex;
+    gap: 8px;
+    overflow-x: auto;
+    padding-bottom: 2px;
+    scrollbar-width: none;
+  }
+  .filter-strip::-webkit-scrollbar { display: none; }
+  .chip {
+    appearance: none;
+    border: none;
+    border-radius: 999px;
+    min-height: 38px;
+    padding: 0 14px;
+    background: var(--card);
+    color: var(--quiet);
+    font: inherit;
+    font-size: 13px;
+    font-weight: 600;
+    white-space: nowrap;
+    cursor: pointer;
+    transition: transform 120ms ease-out;
+  }
+  .chip:active { transform: scale(.96); }
+  .chip.active {
+    background: var(--key);
+    color: var(--on-key);
+  }
+  .group-title {
+    margin: 6px 2px 8px;
+    font-size: 15px;
+    font-weight: 700;
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+  }
+  .group-count {
+    font-size: 12px;
+    font-weight: 500;
+    color: var(--quiet);
+  }
+  .vax-list {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+  }
+  .vax-item {
+    display: flex;
+    align-items: flex-start;
+    gap: 12px;
+    padding: 12px 6px;
+    border-radius: var(--radius-sm);
+    cursor: pointer;
+    transition: opacity 120ms ease-out, transform 120ms ease-out;
+  }
+  .vax-item:active { transform: scale(.99); }
+  .check {
+    flex: 0 0 24px;
+    width: 24px;
+    height: 24px;
+    margin-top: 2px;
+    border-radius: 7px;
+    border: 1.5px solid var(--quiet);
+    display: grid;
+    place-items: center;
+    background: transparent;
+    transition: background 120ms ease-out, border-color 120ms ease-out;
+  }
+  .vax-item.done .check {
+    background: var(--key);
+    border-color: var(--key);
+  }
+  .check svg {
+    width: 14px;
+    height: 14px;
+    stroke: var(--on-key);
+    stroke-width: 2.5;
+    fill: none;
+    opacity: 0;
+  }
+  .vax-item.done .check svg { opacity: 1; }
+  .vax-body {
+    flex: 1 1 auto;
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 3px;
+  }
+  .vax-top {
+    display: flex;
+    justify-content: space-between;
+    gap: 8px;
+    align-items: center;
+  }
+  .vax-name {
+    font-size: 15px;
+    font-weight: 600;
+    line-height: 1.3;
+  }
+  .vax-item.done .vax-name {
+    text-decoration: line-through;
+    color: var(--quiet);
+  }
+  .tag {
+    flex: 0 0 auto;
+    font-size: 11px;
+    font-weight: 700;
+    padding: 3px 8px;
+    border-radius: 999px;
+    white-space: nowrap;
+  }
+  .tag-ok { background: var(--ok-bg); color: var(--ok); }
+  .tag-now { background: var(--warn-bg); color: var(--warn); }
+  .tag-due { background: var(--danger-bg); color: var(--danger); }
+  .tag-later { background: var(--fill); color: var(--quiet); }
+  .vax-meta {
+    font-size: 12.5px;
+    color: var(--quiet);
+    line-height: 1.4;
+  }
+  .stage-card {
+    padding: 16px;
+    border-radius: var(--radius-sm);
+    background: var(--fill);
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+  }
+  .stage-card.current {
+    background: var(--card);
+    box-shadow: inset 0 0 0 2px var(--key);
+  }
+  .stage-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 8px;
+  }
+  .stage-title {
+    font-size: 15px;
+    font-weight: 700;
+  }
+  .stage-desc {
+    font-size: 13.5px;
+    color: var(--text);
+    line-height: 1.5;
+  }
+  .stage-sub {
+    font-size: 12.5px;
+    color: var(--quiet);
+    line-height: 1.45;
+  }
+  .ban-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+    gap: 8px;
+    margin-top: 8px;
+  }
+  .ban-pill {
+    background: var(--danger-bg);
+    color: var(--danger);
+    border-radius: var(--radius-sm);
+    padding: 10px 12px;
+    font-size: 13px;
+    font-weight: 600;
+    line-height: 1.35;
+  }
+  .link-card {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    padding: 16px;
+    border-radius: var(--radius-sm);
+    background: var(--fill);
+    color: var(--text);
+    text-decoration: none;
+    transition: transform 120ms ease-out;
+  }
+  .link-card:active { transform: scale(.98); }
+  .link-card strong { font-size: 15px; }
+  .link-card span { font-size: 13px; color: var(--quiet); line-height: 1.4; }
+  .panel { display: none; flex-direction: column; gap: 14px; }
+  .panel.active { display: flex; }
+  .tabbar {
+    position: fixed;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    background: var(--card);
+    border-top: 1px solid var(--fill);
+    padding: 6px 12px calc(6px + env(safe-area-inset-bottom));
+    display: flex;
+    justify-content: center;
+  }
+  .tabbar-inner {
+    width: 100%;
+    max-width: 760px;
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 6px;
+  }
+  .tab-btn {
+    appearance: none;
+    border: none;
+    background: transparent;
+    color: var(--quiet);
+    min-height: 50px;
+    border-radius: var(--radius-sm);
+    font: inherit;
+    font-size: 12.5px;
+    font-weight: 600;
+    cursor: pointer;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 2px;
+  }
+  .tab-btn.active {
+    color: var(--text);
+    background: var(--fill);
+  }
+  .tab-icon { font-size: 18px; line-height: 1.1; }
+  .footer-note {
+    font-size: 12px;
+    color: var(--quiet);
+    line-height: 1.5;
+    padding: 4px 2px 0;
+  }
+  .progress-track {
+    height: 8px;
+    background: var(--fill);
+    border-radius: 999px;
+    overflow: hidden;
+    margin-top: 10px;
+  }
+  .progress-fill {
+    height: 100%;
+    width: 0%;
+    background: var(--key);
+    border-radius: 999px;
+    transition: width 200ms ease-out;
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="header">
+    <h1>아기 예방접종·이유식 계산기</h1>
+    <p>생년월일만 입력하면 2026년 질병관리청 표준예방접종 일정과 월령별 이유식 단계를 자동 계산합니다.</p>
+  </header>
+
+  <section class="card" aria-label="아기 생년월일 설정">
+    <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;">
+      <strong style="font-size:15px;">아기 생년월일</strong>
+      <span id="age-badge" style="font-size:13px;font-weight:700;color:var(--quiet);">미입력</span>
+    </div>
+    <div class="dob-row">
+      <input id="dob" class="dob-input" type="date" aria-label="아기 생년월일 선택">
+      <button id="sample-btn" class="btn" type="button">예시 날짜</button>
+      <button id="reset-btn" class="btn" type="button">초기화</button>
+    </div>
+    <div class="progress-track" aria-hidden="true"><div id="progress-fill" class="progress-fill"></div></div>
+    <p class="note">입력한 날짜와 체크 기록은 <strong>현재 기기 브라우저에만 저장</strong>되며 외부 서버로 전송되지 않습니다. 주민등록번호 같은 민감정보는 입력하지 마세요.</p>
+  </section>
+
+  <div class="summary-grid">
+    <div class="stat">
+      <div class="stat-label">완료한 접종</div>
+      <div class="stat-val" id="stat-done">0<span>/ 0</span></div>
+      <div class="stat-sub" id="stat-pending">생년월일을 입력하면 권장 시기가 계산됩니다.</div>
+    </div>
+    <div class="stat">
+      <div class="stat-label">지금 이유식 단계</div>
+      <div class="stat-val" id="stat-food" style="font-size:19px;">단계 확인</div>
+      <div class="stat-sub" id="stat-food-sub">월령에 맞는 입자·횟수를 안내합니다.</div>
+    </div>
+  </div>
+
+  <main>
+    <section id="panel-vax" class="panel active">
+      <div class="filter-strip" role="tablist" aria-label="접종 필터">
+        <button class="chip active" data-filter="all" type="button">전체</button>
+        <button class="chip" data-filter="action" type="button">지금 챙길 것</button>
+        <button class="chip" data-filter="upcoming" type="button">예정</button>
+        <button class="chip" data-filter="done" type="button">완료</button>
+      </div>
+      <div id="vax-groups"></div>
+    </section>
+
+    <section id="panel-food" class="panel">
+      <div class="card" style="display:flex;flex-direction:column;gap:10px;">
+        <div>
+          <strong style="font-size:16px;">월령별 이유식·유아식 로드맵</strong>
+          <p class="note" style="margin-top:4px;">질병관리청 2026 개정판·대한소아청소년과학회 기준 참고용입니다. 알레르기 의심 반응 시 즉시 중단하고 전문의와 상담하세요.</p>
+        </div>
+        <div id="food-stages" style="display:flex;flex-direction:column;gap:10px;"></div>
+      </div>
+
+      <div class="card">
+        <strong style="font-size:16px;">돌(만 1세) 전 절대 금지·주의 식품</strong>
+        <div class="ban-grid">
+          <div class="ban-pill">꿀 · 보툴리누스균 위험</div>
+          <div class="ban-pill">생우유 · 철분·신장 부담</div>
+          <div class="ban-pill">과일주스 · 당분 과다</div>
+          <div class="ban-pill">소금·설탕·간장 등 조미료</div>
+          <div class="ban-pill">통견과·통포도·떡(질식 위험)</div>
+          <div class="ban-pill">카페인·자극적인 음식</div>
+        </div>
+        <p class="note">보관 위생: 냉장 24시간·냉동 1주일(-18℃) 권장, 한 번 해동한 이유식의 재냉동과 먹다 남긴 이유식의 재사용은 피하세요.</p>
+      </div>
+    </section>
+
+    <section id="panel-links" class="panel">
+      <div class="card" style="display:flex;flex-direction:column;gap:10px;">
+        <div>
+          <strong style="font-size:16px;">함께 보면 좋은 가이드</strong>
+          <p class="note" style="margin-top:4px;">계산기에서 확인한 시기에 맞춰 자세한 지원금·레시피·접종 정보를 이어서 확인해 보세요.</p>
+        </div>
+        <a class="link-card" href="https://semi2929.tistory.com/25" target="_blank" rel="noopener">
+          <strong>어린이 국가예방접종 총정리 (21호)</strong>
+          <span>무료 필수 접종 18종, 혼동하기 쉬운 혼합백신·용어 풀이표까지 한눈에</span>
+        </a>
+        <a class="link-card" href="https://semi2929.tistory.com/24" target="_blank" rel="noopener">
+          <strong>영유아 시기별 지원금·돌봄 가이드 (EP.3)</strong>
+          <span>부모급여·아동수당·보육료·건강검진 놓치지 않는 체크리스트</span>
+        </a>
+        <a class="link-card" href="https://semi2929.tistory.com/18" target="_blank" rel="noopener">
+          <strong>소고기 야채죽 레시피 (18호)</strong>
+          <span>어른용 vs 아이용 간·농도·비율 비교표로 한 번에 같이 끓여 먹기</span>
+        </a>
+        <a class="link-card" href="https://nip.kdca.go.kr" target="_blank" rel="noopener">
+          <strong>질병관리청 예방접종도우미 (공식)</strong>
+          <span>실제 접종 이력 조회 및 지정 의료기관 찾기</span>
+        </a>
+        <a class="link-card" href="https://semi2929.tistory.com/" target="_blank" rel="noopener">
+          <strong>붉은돼지 블로그 홈</strong>
+          <span>생활정보 · 지원금 · 스마트폰 · 집밥 가이드 전체 보기</span>
+        </a>
+      </div>
+    </section>
+  </main>
+
+  <p class="footer-note">기준: 2026년 질병관리청 「어린이 국가예방접종 표준예방접종 일정표」(2026.05.06 고시 제2026-8호 반영: HPV 12세 남성 추가·인플루엔자 14세 확대) 참고. 실제 접종 간격과 여부는 아이 건강 상태에 따라 담당 소아청소년과 전문의와 반드시 확인하세요.</p>
+</div>
+
+<nav class="tabbar" aria-label="메뉴">
+  <div class="tabbar-inner">
+    <button class="tab-btn active" data-tab="vax" type="button">
+      <span class="tab-icon" aria-hidden="true">💉</span>
+      <span>예방접종</span>
+    </button>
+    <button class="tab-btn" data-tab="food" type="button">
+      <span class="tab-icon" aria-hidden="true">🥣</span>
+      <span>이유식</span>
+    </button>
+    <button class="tab-btn" data-tab="links" type="button">
+      <span class="tab-icon" aria-hidden="true">📖</span>
+      <span>관련 글</span>
+    </button>
+  </div>
+</nav>
+
+<script>
+(function () {
+  var VACCINES = [
+    { id: "hepb1", group: "출생 ~ 생후 6개월", name: "B형간염 1차", note: "출생 시", startM: 0, endM: 1 },
+    { id: "bcg1", group: "출생 ~ 생후 6개월", name: "결핵(BCG, 피내용) 1회", note: "생후 4주 이내", startM: 0, endM: 1 },
+    { id: "hepb2", group: "출생 ~ 생후 6개월", name: "B형간염 2차", note: "생후 1개월", startM: 1, endM: 2 },
+    { id: "dtap1", group: "출생 ~ 생후 6개월", name: "DTaP(디프테리아·파상풍·백일해) 1차", note: "생후 2개월 · 혼합백신 가능", startM: 2, endM: 3 },
+    { id: "ipv1", group: "출생 ~ 생후 6개월", name: "폴리오(IPV) 1차", note: "생후 2개월 · 혼합백신 가능", startM: 2, endM: 3 },
+    { id: "hib1", group: "출생 ~ 생후 6개월", name: "b형 헤모필루스인플루엔자(Hib) 1차", note: "생후 2개월 · 혼합백신 가능", startM: 2, endM: 3 },
+    { id: "pcv1", group: "출생 ~ 생후 6개월", name: "폐렴구균(PCV) 1차", note: "생후 2개월", startM: 2, endM: 3 },
+    { id: "rv1", group: "출생 ~ 생후 6개월", name: "로타바이러스 1차", note: "생후 2개월 (경구)", startM: 2, endM: 3 },
+    { id: "dtap2", group: "출생 ~ 생후 6개월", name: "DTaP 2차", note: "생후 4개월", startM: 4, endM: 5 },
+    { id: "ipv2", group: "출생 ~ 생후 6개월", name: "폴리오(IPV) 2차", note: "생후 4개월", startM: 4, endM: 5 },
+    { id: "hib2", group: "출생 ~ 생후 6개월", name: "Hib 2차", note: "생후 4개월", startM: 4, endM: 5 },
+    { id: "pcv2", group: "출생 ~ 생후 6개월", name: "폐렴구균(PCV) 2차", note: "생후 4개월", startM: 4, endM: 5 },
+    { id: "rv2", group: "출생 ~ 생후 6개월", name: "로타바이러스 2차", note: "생후 4개월 (경구)", startM: 4, endM: 5 },
+    { id: "hepb3", group: "출생 ~ 생후 6개월", name: "B형간염 3차", note: "생후 6개월", startM: 6, endM: 7 },
+    { id: "dtap3", group: "출생 ~ 생후 6개월", name: "DTaP 3차", note: "생후 6개월", startM: 6, endM: 7 },
+    { id: "ipv3", group: "출생 ~ 생후 6개월", name: "폴리오(IPV) 3차", note: "생후 6~18개월", startM: 6, endM: 18 },
+    { id: "hib3", group: "출생 ~ 생후 6개월", name: "Hib 3차", note: "생후 6개월", startM: 6, endM: 7 },
+    { id: "pcv3", group: "출생 ~ 생후 6개월", name: "폐렴구균(PCV) 3차", note: "생후 6개월", startM: 6, endM: 7 },
+    { id: "rv3", group: "출생 ~ 생후 6개월", name: "로타바이러스 3차 (RV5 선택 시)", note: "생후 6개월 (RV1은 2회 완료)", startM: 6, endM: 8 },
+    { id: "hib4", group: "생후 12 ~ 35개월", name: "Hib 4차 (추가)", note: "생후 12~15개월", startM: 12, endM: 16 },
+    { id: "pcv4", group: "생후 12 ~ 35개월", name: "폐렴구균(PCV) 4차 (추가)", note: "생후 12~15개월", startM: 12, endM: 16 },
+    { id: "mmr1", group: "생후 12 ~ 35개월", name: "MMR(홍역·유행성이하선염·풍진) 1차", note: "생후 12~15개월", startM: 12, endM: 16 },
+    { id: "var1", group: "생후 12 ~ 35개월", name: "수두(VAR) 1회", note: "생후 12~15개월", startM: 12, endM: 16 },
+    { id: "hepa1", group: "생후 12 ~ 35개월", name: "A형간염 1차", note: "생후 12~23개월", startM: 12, endM: 24 },
+    { id: "jev1", group: "생후 12 ~ 35개월", name: "일본뇌염 1차 (불활성화 1차 / 생백신 1차)", note: "생후 12~23개월", startM: 12, endM: 24 },
+    { id: "jev2", group: "생후 12 ~ 35개월", name: "일본뇌염 2차 (불활성화: 1차 후 1개월)", note: "생후 13~24개월 (생백신은 12개월 후)", startM: 13, endM: 25 },
+    { id: "dtap4", group: "생후 12 ~ 35개월", name: "DTaP 4차 (추가)", note: "생후 15~18개월", startM: 15, endM: 19 },
+    { id: "hepa2", group: "생후 12 ~ 35개월", name: "A형간염 2차", note: "1차 후 6개월 이상 경과", startM: 18, endM: 30 },
+    { id: "jev3", group: "생후 12 ~ 35개월", name: "일본뇌염 3차 (불활성화 기준)", note: "생후 24~35개월", startM: 24, endM: 36 },
+    { id: "dtap5", group: "만 4 ~ 12세 (취학 전후)", name: "DTaP 5차 (추가)", note: "만 4~6세", startM: 48, endM: 84 },
+    { id: "ipv4", group: "만 4 ~ 12세 (취학 전후)", name: "폴리오(IPV) 4차 (추가)", note: "만 4~6세", startM: 48, endM: 84 },
+    { id: "mmr2", group: "만 4 ~ 12세 (취학 전후)", name: "MMR 2차 (추가)", note: "만 4~6세", startM: 48, endM: 84 },
+    { id: "jev4", group: "만 4 ~ 12세 (취학 전후)", name: "일본뇌염 4차 (불활성화)", note: "만 6세", startM: 72, endM: 84 },
+    { id: "tdap6", group: "만 4 ~ 12세 (취학 전후)", name: "Tdap(또는 Td) 6차", note: "만 11~12세", startM: 132, endM: 156 },
+    { id: "jev5", group: "만 4 ~ 12세 (취학 전후)", name: "일본뇌염 5차 (불활성화)", note: "만 12세", startM: 144, endM: 156 },
+    { id: "hpv1", group: "만 4 ~ 12세 (취학 전후)", name: "HPV(사람유두종바이러스) 1~2차", note: "만 12세 남·여 (2026.05 고시 반영)", startM: 132, endM: 156 }
+  ];
+
+  var FOOD_STAGES = [
+    { key: "prep", title: "출생 ~ 3개월 · 수유 집중기", minM: 0, maxM: 3.9, desc: "모유·분유로 충분한 시기입니다. 아직 이유식을 시작하지 않습니다.", sub: "목 가누기와 숟가락 관심 신호를 천천히 관찰해 두세요." },
+    { key: "early", title: "생후 4~6개월 · 초기 (시작기)", minM: 4, maxM: 6.9, desc: "10배 미음 · 1일 1회 · 30~80g", sub: "쌀미음 → 채소 → 철분 보강(소고기) 순. 새 재료는 3~7일 간격으로 1가지씩 테스트." },
+    { key: "mid", title: "생후 7~8개월 · 중기 (적응기)", minM: 7, maxM: 8.9, desc: "7배 죽(0.3cm 입자) · 1일 2회 · 70~100g", sub: "두부·닭고기·생선살 등 단백질 다양화. 으깨는 연습을 시작합니다." },
+    { key: "late", title: "생후 9~11개월 · 후기 (확장기)", minM: 9, maxM: 11.9, desc: "5배 죽(0.5cm 입자) · 1일 3회 · 100~150g", sub: "손으로 집어 먹는 핑거푸드를 더하고 하루 세 끼 리듬을 잡습니다." },
+    { key: "done", title: "생후 12~18개월+ · 완료기 (유아식 전환)", minM: 12, maxM: 999, desc: "진밥~밥 · 3끼 + 간식 · 약 150~200g", sub: "가족 식단에서 조미료·간만 덜어낸 유아식으로 천천히 넘어갑니다. 생우유는 돌 이후 가능." }
+  ];
+
+  var dobInput = document.getElementById("dob");
+  var ageBadge = document.getElementById("age-badge");
+  var statDone = document.getElementById("stat-done");
+  var statPending = document.getElementById("stat-pending");
+  var statFood = document.getElementById("stat-food");
+  var statFoodSub = document.getElementById("stat-food-sub");
+  var progressFill = document.getElementById("progress-fill");
+  var vaxGroupsEl = document.getElementById("vax-groups");
+  var foodStagesEl = document.getElementById("food-stages");
+  var activeFilter = "all";
+
+  function addMonths(date, months) {
+    var d = new Date(date.getFullYear(), date.getMonth() + months, date.getDate());
+    if (d.getDate() !== date.getDate()) d.setDate(0);
+    return d;
+  }
+  function fmtDate(d) {
+    return d.getFullYear() + "." + String(d.getMonth() + 1).padStart(2, "0") + "." + String(d.getDate()).padStart(2, "0");
+  }
+  function parseDOB(str) {
+    if (!str) return null;
+    var p = str.split("-").map(Number);
+    if (p.length !== 3) return null;
+    var d = new Date(p[0], p[1] - 1, p[2]);
+    return isNaN(d.getTime()) ? null : d;
+  }
+  function getSavedDone(id) {
+    return localStorage.getItem("vax_done_" + id) === "1";
+  }
+  function setSavedDone(id, val) {
+    if (val) localStorage.setItem("vax_done_" + id, "1");
+    else localStorage.removeItem("vax_done_" + id);
+  }
+  function getSavedDate(id) {
+    return localStorage.getItem("vax_date_" + id) || "";
+  }
+  function setSavedDate(id, val) {
+    if (val) localStorage.setItem("vax_date_" + id, val);
+    else localStorage.removeItem("vax_date_" + id);
+  }
+  function getMonthsDiff(dob, now) {
+    var months = (now.getFullYear() - dob.getFullYear()) * 12 + (now.getMonth() - dob.getMonth());
+    var dayDiff = now.getDate() - dob.getDate();
+    if (dayDiff < 0) {
+      months -= 1;
+      var prev = new Date(now.getFullYear(), now.getMonth(), 0);
+      dayDiff += prev.getDate();
+    }
+    return { months: Math.max(0, months), days: Math.max(0, dayDiff), totalMonths: Math.max(0, months + dayDiff / 30) };
+  }
+  function getStatus(v, dob, now) {
+    if (getSavedDone(v.id)) return { key: "done", label: "완료", cls: "tag-ok" };
+    if (!dob) return { key: "upcoming", label: v.note.split("·")[0].trim(), cls: "tag-later" };
+    var start = addMonths(dob, v.startM);
+    var end = addMonths(dob, v.endM);
+    if (now > end) return { key: "action", label: "권장 지남", cls: "tag-due" };
+    if (now >= start && now <= end) return { key: "action", label: "지금 접종", cls: "tag-now" };
+    var soon = new Date(now.getTime());
+    soon.setDate(soon.getDate() + 30);
+    if (start <= soon) return { key: "action", label: "곧 도래", cls: "tag-now" };
+    return { key: "upcoming", label: "예정", cls: "tag-later" };
+  }
+
+  function render() {
+    var dob = parseDOB(dobInput.value);
+    var now = new Date();
+    now = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+
+    var ageInfo = dob ? getMonthsDiff(dob, now) : null;
+    if (ageInfo) {
+      ageBadge.textContent = "생후 " + ageInfo.months + "개월 " + ageInfo.days + "일";
+      ageBadge.style.color = "var(--text)";
+    } else {
+      ageBadge.textContent = "미입력";
+      ageBadge.style.color = "var(--quiet)";
+    }
+
+    var doneCount = 0;
+    var actionCount = 0;
+    VACCINES.forEach(function (v) {
+      var st = getStatus(v, dob, now);
+      if (st.key === "done") doneCount++;
+      if (st.key === "action") actionCount++;
+    });
+
+    statDone.innerHTML = doneCount + "<span>/ " + VACCINES.length + "</span>";
+    progressFill.style.width = Math.round((doneCount / VACCINES.length) * 100) + "%";
+    if (!dob) {
+      statPending.textContent = "생년월일을 입력하면 권장 시기가 계산됩니다.";
+    } else if (actionCount > 0) {
+      statPending.textContent = "지금 챙길 접종 " + actionCount + "건이 있어요.";
+    } else {
+      statPending.textContent = "당장 급한 미완료 접종이 없습니다.";
+    }
+
+    var curStage = null;
+    if (ageInfo) {
+      for (var i = 0; i < FOOD_STAGES.length; i++) {
+        if (ageInfo.totalMonths >= FOOD_STAGES[i].minM && ageInfo.totalMonths <= FOOD_STAGES[i].maxM) {
+          curStage = FOOD_STAGES[i];
+          break;
+        }
+      }
+    }
+    if (curStage) {
+      statFood.textContent = curStage.title.split("·")[1].trim();
+      statFoodSub.textContent = curStage.desc;
+    } else {
+      statFood.textContent = "단계 확인";
+      statFoodSub.textContent = "월령에 맞는 입자·횟수를 안내합니다.";
+    }
+
+    var groups = {};
+    VACCINES.forEach(function (v) {
+      var st = getStatus(v, dob, now);
+      if (activeFilter !== "all" && st.key !== activeFilter) return;
+      if (!groups[v.group]) groups[v.group] = [];
+      groups[v.group].push({ v: v, st: st });
+    });
+
+    vaxGroupsEl.innerHTML = "";
+    var groupKeys = Object.keys(groups);
+    if (groupKeys.length === 0) {
+      var empty = document.createElement("div");
+      empty.className = "card";
+      empty.style.color = "var(--quiet)";
+      empty.style.fontSize = "14px";
+      empty.textContent = "해당 조건에 맞는 접종 항목이 없습니다.";
+      vaxGroupsEl.appendChild(empty);
+    } else {
+      groupKeys.forEach(function (gName) {
+        var card = document.createElement("section");
+        card.className = "card";
+        var head = document.createElement("div");
+        head.className = "group-title";
+        var doneInGroup = groups[gName].filter(function (x) { return x.st.key === "done"; }).length;
+        head.innerHTML = "<span>" + gName + "</span><span class='group-count'>" + doneInGroup + "/" + groups[gName].length + "</span>";
+        card.appendChild(head);
+
+        var list = document.createElement("div");
+        list.className = "vax-list";
+        groups[gName].forEach(function (item) {
+          var v = item.v;
+          var st = item.st;
+          var isDone = st.key === "done";
+          var row = document.createElement("div");
+          row.className = "vax-item" + (isDone ? " done" : "");
+          row.setAttribute("role", "button");
+          row.setAttribute("tabindex", "0");
+
+          var rangeTxt = v.note;
+          if (dob) {
+            rangeTxt = fmtDate(addMonths(dob, v.startM)) + " ~ " + fmtDate(addMonths(dob, v.endM)) + " · " + v.note;
+          }
+          var savedD = getSavedDate(v.id);
+          if (isDone && savedD) {
+            rangeTxt += " (체크일 " + savedD + ")";
+          }
+
+          row.innerHTML =
+            "<div class='check' aria-hidden='true'><svg viewBox='0 0 16 16'><polyline points='3.2 8.5 6.5 11.8 12.8 4.6'></polyline></svg></div>" +
+            "<div class='vax-body'>" +
+              "<div class='vax-top'>" +
+                "<span class='vax-name'>" + v.name + "</span>" +
+                "<span class='tag " + st.cls + "'>" + st.label + "</span>" +
+              "</div>" +
+              "<div class='vax-meta'>" + rangeTxt + "</div>" +
+            "</div>";
+
+          function toggle() {
+            var next = !getSavedDone(v.id);
+            setSavedDone(v.id, next);
+            if (next) setSavedDate(v.id, fmtDate(new Date()));
+            else setSavedDate(v.id, "");
+            render();
+          }
+          row.addEventListener("click", toggle);
+          row.addEventListener("keydown", function (e) {
+            if (e.key === "Enter" || e.key === " ") { e.preventDefault(); toggle(); }
+          });
+          list.appendChild(row);
+        });
+        card.appendChild(list);
+        vaxGroupsEl.appendChild(card);
+      });
+    }
+
+    foodStagesEl.innerHTML = "";
+    FOOD_STAGES.forEach(function (st) {
+      var isCur = curStage && curStage.key === st.key;
+      var el = document.createElement("div");
+      el.className = "stage-card" + (isCur ? " current" : "");
+      el.innerHTML =
+        "<div class='stage-head'>" +
+          "<span class='stage-title'>" + st.title + "</span>" +
+          (isCur ? "<span class='tag tag-now'>현재 월령</span>" : "") +
+        "</div>" +
+        "<div class='stage-desc'><strong>" + st.desc + "</strong></div>" +
+        "<div class='stage-sub'>" + st.sub + "</div>";
+      foodStagesEl.appendChild(el);
+    });
+  }
+
+  dobInput.value = localStorage.getItem("baby_dob") || "";
+  dobInput.addEventListener("change", function () {
+    if (dobInput.value) localStorage.setItem("baby_dob", dobInput.value);
+    else localStorage.removeItem("baby_dob");
+    render();
+  });
+
+  document.getElementById("sample-btn").addEventListener("click", function () {
+    dobInput.value = "2026-06-01";
+    localStorage.setItem("baby_dob", "2026-06-01");
+    render();
+  });
+
+  document.getElementById("reset-btn").addEventListener("click", function () {
+    dobInput.value = "";
+    localStorage.removeItem("baby_dob");
+    VACCINES.forEach(function (v) {
+      localStorage.removeItem("vax_done_" + v.id);
+      localStorage.removeItem("vax_date_" + v.id);
+    });
+    render();
+  });
+
+  document.querySelectorAll(".chip").forEach(function (btn) {
+    btn.addEventListener("click", function () {
+      activeFilter = btn.getAttribute("data-filter");
+      document.querySelectorAll(".chip").forEach(function (c) { c.classList.remove("active"); });
+      btn.classList.add("active");
+      render();
+    });
+  });
+
+  document.querySelectorAll(".tab-btn").forEach(function (btn) {
+    btn.addEventListener("click", function () {
+      var target = btn.getAttribute("data-tab");
+      document.querySelectorAll(".tab-btn").forEach(function (b) { b.classList.remove("active"); });
+      btn.classList.add("active");
+      document.querySelectorAll(".panel").forEach(function (p) { p.classList.remove("active"); });
+      document.getElementById("panel-" + target).classList.add("active");
+      window.scrollTo(0, 0);
+    });
+  });
+
+  render();
+})();
+</script>
+</body>
+</html>
