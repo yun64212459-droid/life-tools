@@ -1,0 +1,1653 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>생활 계산기·코스 짜기 7종 통합 도구함 · 붉은돼지 생활 계산기</title>
+<meta name="description" content="2027년 지원금 자격·금액 계산기, 청약 가점(84점 만점), 대출 이자, 아기 예방접종 예정일, 데이트·아이 나들이·전국 여행 코스 짜기까지 로그인 없이 무료로 바로 쓰는 7종 생활 도구함.">
+<meta name="theme-color" content="#F4F3EE">
+<style>
+  :root {
+    --ground: #F4F3EE;
+    --card: #FFFFFF;
+    --panel: #EBEAE3;
+    --chip: #FFFFFF;
+    --line: #DCDAD0;
+    --text: #17201C;
+    --quiet: #5C6660;
+    --green: #0E5A46;
+    --green-dark: #094233;
+    --green-soft: #E1EEE9;
+    --green-border: #8CB6A8;
+    --warn-bg: #F9EEDD;
+    --warn-text: #8A5312;
+    --bad-bg: #FBE9E7;
+    --bad-text: #A22C23;
+    --good-bg: #E1F2EB;
+    --good-text: #0C5A41;
+    --radius-lg: 20px;
+    --radius-md: 14px;
+    --radius-sm: 10px;
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; padding: 0; }
+  body {
+    background: var(--ground);
+    color: var(--text);
+    font-family: Pretendard, -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Noto Sans KR", system-ui, sans-serif;
+    word-break: keep-all;
+    overflow-wrap: break-word;
+    line-height: 1.5;
+    -webkit-tap-highlight-color: transparent;
+  }
+  .wrap {
+    max-width: 820px;
+    margin: 0 auto;
+    padding: 18px 16px 48px;
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+  }
+  .topbar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    flex-wrap: wrap;
+  }
+  .back-link {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 13px;
+    font-weight: 700;
+    color: var(--green);
+    text-decoration: none;
+    background: var(--green-soft);
+    padding: 7px 12px;
+    border-radius: 999px;
+  }
+  .sister-link {
+    font-size: 12px;
+    font-weight: 600;
+    color: var(--quiet);
+    text-decoration: none;
+    background: var(--card);
+    border: 1px solid var(--line);
+    padding: 6px 11px;
+    border-radius: 999px;
+  }
+  .hero {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    padding: 4px 2px 2px;
+  }
+  .hero h1 {
+    margin: 0;
+    font-size: clamp(24px, 5vw, 31px);
+    font-weight: 800;
+    letter-spacing: -0.03em;
+    line-height: 1.25;
+  }
+  .hero p {
+    margin: 0;
+    font-size: 14.5px;
+    color: var(--quiet);
+    line-height: 1.55;
+  }
+  .hero-badges {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 7px;
+  }
+  .hero-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    font-size: 12.5px;
+    font-weight: 700;
+    color: var(--green-dark);
+    background: var(--green-soft);
+    padding: 6px 12px;
+    border-radius: 999px;
+  }
+  .hero-badge.neutral {
+    color: var(--quiet);
+    background: var(--panel);
+  }
+  /* Tabs */
+  .tabs {
+    display: grid;
+    grid-template-columns: repeat(7, minmax(84px, 1fr));
+    gap: 7px;
+    overflow-x: auto;
+    padding-bottom: 2px;
+    scrollbar-width: none;
+  }
+  .tabs::-webkit-scrollbar { display: none; }
+  .tab {
+    appearance: none;
+    border: 1.5px solid var(--line);
+    background: var(--panel);
+    color: var(--text);
+    border-radius: var(--radius-md);
+    padding: 10px 8px;
+    cursor: pointer;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 2px;
+    text-align: center;
+    font: inherit;
+    transition: background 140ms ease, border-color 140ms ease, color 140ms ease;
+    white-space: nowrap;
+  }
+  .tab strong { font-size: 13.5px; font-weight: 800; line-height: 1.25; }
+  .tab span { font-size: 11px; color: var(--quiet); line-height: 1.2; }
+  .tab.active {
+    background: var(--green-soft);
+    border-color: var(--green);
+    color: var(--green-dark);
+  }
+  .tab.active span { color: var(--green); font-weight: 600; }
+
+  /* Main card */
+  .panel {
+    display: none;
+    background: var(--card);
+    border: 1px solid var(--line);
+    border-radius: var(--radius-lg);
+    padding: 22px 20px;
+    flex-direction: column;
+    gap: 18px;
+  }
+  .panel.active { display: flex; }
+  .panel-kicker {
+    display: inline-flex;
+    align-self: flex-start;
+    font-size: 11.5px;
+    font-weight: 800;
+    color: #fff;
+    background: #1C2622;
+    padding: 4px 10px;
+    border-radius: 999px;
+    letter-spacing: 0.01em;
+  }
+  .panel-head h2 {
+    margin: 8px 0 4px;
+    font-size: 22px;
+    font-weight: 800;
+    letter-spacing: -0.025em;
+    line-height: 1.3;
+  }
+  .panel-head p {
+    margin: 0;
+    font-size: 14px;
+    color: var(--quiet);
+    line-height: 1.5;
+  }
+  .field {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+  .field-label {
+    font-size: 13.5px;
+    font-weight: 800;
+    color: var(--text);
+  }
+  .field-hint {
+    margin: 0;
+    font-size: 12.5px;
+    color: var(--quiet);
+    line-height: 1.45;
+  }
+  .row-2 {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 14px;
+  }
+  @media (max-width: 600px) {
+    .row-2 { grid-template-columns: 1fr; }
+    .panel { padding: 18px 14px; }
+  }
+  .chips {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 7px;
+  }
+  .chip {
+    appearance: none;
+    border: 1.5px solid var(--line);
+    background: var(--chip);
+    color: var(--text);
+    font: inherit;
+    font-size: 13.5px;
+    font-weight: 700;
+    padding: 8px 13px;
+    border-radius: var(--radius-sm);
+    cursor: pointer;
+    transition: all 120ms ease;
+  }
+  .chip:hover { border-color: var(--green-border); }
+  .chip.active {
+    background: var(--green);
+    border-color: var(--green);
+    color: #fff;
+  }
+  .chip.sm {
+    font-size: 12.5px;
+    padding: 6px 10px;
+    border-radius: 999px;
+    background: var(--ground);
+  }
+  .chip.sm.active { background: var(--green); color: #fff; border-color: var(--green); }
+
+  .input-box {
+    display: flex;
+    align-items: center;
+    background: var(--ground);
+    border: 1.5px solid var(--line);
+    border-radius: var(--radius-md);
+    padding: 0 14px;
+    min-height: 52px;
+    gap: 8px;
+  }
+  .input-box:focus-within { border-color: var(--green); background: #fff; }
+  .input-box input, .input-box select {
+    flex: 1;
+    width: 100%;
+    border: 0;
+    outline: 0;
+    background: transparent;
+    font: inherit;
+    font-size: 19px;
+    font-weight: 800;
+    color: var(--text);
+    text-align: right;
+    min-width: 0;
+  }
+  .input-box input[type="date"] { text-align: left; font-size: 16px; }
+  .input-box select { text-align: left; font-size: 15px; font-weight: 700; cursor: pointer; }
+  .input-unit {
+    font-size: 14px;
+    font-weight: 700;
+    color: var(--quiet);
+    white-space: nowrap;
+  }
+
+  /* Result box */
+  .result-box {
+    background: var(--ground);
+    border: 1px solid var(--line);
+    border-radius: var(--radius-md);
+    padding: 18px 16px;
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+  }
+  .result-kicker {
+    font-size: 12.5px;
+    font-weight: 700;
+    color: var(--quiet);
+  }
+  .result-big {
+    font-size: clamp(28px, 6vw, 38px);
+    font-weight: 900;
+    letter-spacing: -0.03em;
+    color: var(--text);
+    line-height: 1.15;
+  }
+  .result-big small {
+    font-size: 18px;
+    font-weight: 800;
+    color: var(--green);
+    margin-left: 3px;
+  }
+  .result-sub {
+    margin: 0;
+    font-size: 13.5px;
+    color: var(--quiet);
+    line-height: 1.5;
+  }
+  .result-sub strong { color: var(--text); }
+
+  /* Progress gauge */
+  .gauge-wrap { display: flex; flex-direction: column; gap: 6px; }
+  .gauge-track {
+    position: relative;
+    height: 14px;
+    border-radius: 999px;
+    background: #DCDBD4;
+    overflow: hidden;
+  }
+  .gauge-fill {
+    height: 100%;
+    border-radius: 999px;
+    background: linear-gradient(90deg, var(--green), #2E8B6E);
+    transition: width 220ms ease;
+    max-width: 100%;
+  }
+  .gauge-marks {
+    position: relative;
+    height: 18px;
+    font-size: 11px;
+    color: var(--quiet);
+    font-weight: 700;
+  }
+  .gauge-mark {
+    position: absolute;
+    transform: translateX(-50%);
+    white-space: nowrap;
+  }
+  .gauge-mark::before {
+    content: "";
+    position: absolute;
+    top: -22px;
+    left: 50%;
+    width: 1.5px;
+    height: 18px;
+    background: #9A4035;
+    opacity: .65;
+  }
+
+  /* List rows */
+  .benefit-list {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+  .benefit-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    background: var(--card);
+    border: 1px solid var(--line);
+    border-radius: 12px;
+    padding: 12px 14px;
+  }
+  .benefit-left strong { display: block; font-size: 14.5px; font-weight: 800; }
+  .benefit-left span { font-size: 12px; color: var(--quiet); }
+  .benefit-right { text-align: right; display: flex; align-items: center; gap: 10px; }
+  .benefit-amt strong { display: block; font-size: 14.5px; font-weight: 800; font-variant-numeric: tabular-nums; }
+  .benefit-amt span { font-size: 11.5px; color: var(--quiet); font-variant-numeric: tabular-nums; }
+  .status-pill {
+    font-size: 11.5px;
+    font-weight: 800;
+    padding: 4px 9px;
+    border-radius: 999px;
+    white-space: nowrap;
+  }
+  .status-pill.ok { background: var(--good-bg); color: var(--good-text); }
+  .status-pill.no { background: var(--bad-bg); color: var(--bad-text); }
+  .status-pill.warn { background: var(--warn-bg); color: var(--warn-text); }
+
+  /* Actions */
+  .actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+  .btn {
+    appearance: none;
+    border: 0;
+    border-radius: var(--radius-sm);
+    padding: 11px 16px;
+    font: inherit;
+    font-size: 13.5px;
+    font-weight: 800;
+    cursor: pointer;
+    text-decoration: none;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+  }
+  .btn.primary { background: var(--green); color: #fff; }
+  .btn.primary:hover { background: var(--green-dark); }
+  .btn.ghost { background: var(--card); color: var(--text); border: 1.5px solid var(--line); }
+
+  /* Median income grid */
+  .table-title {
+    margin: 2px 0 0;
+    font-size: 15px;
+    font-weight: 800;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    flex-wrap: wrap;
+  }
+  .table-title small { font-size: 11.5px; color: var(--quiet); font-weight: 600; }
+  .median-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 10px;
+  }
+  @media (max-width: 560px) { .median-grid { grid-template-columns: 1fr; } }
+  .median-card {
+    background: var(--ground);
+    border: 1.5px solid var(--line);
+    border-radius: 12px;
+    padding: 12px 14px;
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+    cursor: pointer;
+    transition: border-color 120ms ease, background 120ms ease;
+  }
+  .median-card.active {
+    background: var(--green-soft);
+    border-color: var(--green);
+  }
+  .median-card h4 {
+    margin: 0 0 2px;
+    font-size: 14px;
+    font-weight: 800;
+    color: var(--text);
+  }
+  .median-card.active h4 { color: var(--green-dark); }
+  .median-line {
+    display: flex;
+    justify-content: space-between;
+    font-size: 12.5px;
+    font-variant-numeric: tabular-nums;
+  }
+  .median-line span { color: var(--quiet); }
+  .median-line strong { font-weight: 800; }
+
+  /* Metrics row */
+  .metrics {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 8px;
+  }
+  @media (max-width: 540px) { .metrics { grid-template-columns: 1fr; } }
+  .metric {
+    background: var(--card);
+    border: 1px solid var(--line);
+    border-radius: 12px;
+    padding: 12px 13px;
+  }
+  .metric span { display: block; font-size: 12px; color: var(--quiet); font-weight: 600; }
+  .metric strong { display: block; margin-top: 3px; font-size: 17px; font-weight: 800; font-variant-numeric: tabular-nums; }
+
+  /* Timeline (Date / Kids / Trip) */
+  .course-title {
+    margin: 2px 0 0;
+    font-size: clamp(20px, 4.5vw, 24px);
+    font-weight: 900;
+    letter-spacing: -0.025em;
+    line-height: 1.3;
+  }
+  .timeline {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    margin-top: 4px;
+  }
+  .stop {
+    display: grid;
+    grid-template-columns: 54px 18px 1fr;
+    gap: 10px;
+    align-items: start;
+  }
+  .stop-time {
+    font-size: 13.5px;
+    font-weight: 800;
+    color: var(--text);
+    padding-top: 12px;
+    font-variant-numeric: tabular-nums;
+  }
+  .stop-dot-col {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    padding-top: 17px;
+  }
+  .stop-dot {
+    width: 10px;
+    height: 10px;
+    border-radius: 50%;
+    background: var(--green);
+  }
+  .stop-dot.rest { background: #C28229; }
+  .stop-card {
+    background: var(--card);
+    border: 1px solid var(--line);
+    border-radius: 12px;
+    padding: 12px 14px;
+    display: flex;
+    flex-direction: column;
+    gap: 7px;
+  }
+  .stop-card.rest {
+    background: #FBF6ED;
+    border-color: #E8D5B4;
+  }
+  .stop-card h4 { margin: 0; font-size: 15.5px; font-weight: 800; }
+  .stop-card p { margin: 0; font-size: 13px; color: var(--quiet); line-height: 1.45; }
+  .stop-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    margin-top: 2px;
+  }
+  .mini-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    font-size: 12px;
+    font-weight: 700;
+    padding: 5px 10px;
+    border-radius: 999px;
+    text-decoration: none;
+    background: var(--green-soft);
+    color: var(--green-dark);
+    border: 1px solid transparent;
+  }
+  .mini-btn.map { background: #FFFFFF; border-color: var(--line); color: var(--text); }
+  .tag-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 5px;
+  }
+  .tag {
+    font-size: 11px;
+    font-weight: 700;
+    padding: 3px 8px;
+    border-radius: 999px;
+    background: var(--panel);
+    color: var(--quiet);
+  }
+  .tag.warn { background: var(--warn-bg); color: var(--warn-text); }
+
+  /* Vaccine mini list */
+  .vax-item {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    background: var(--card);
+    border: 1px solid var(--line);
+    border-radius: 12px;
+    padding: 11px 13px;
+  }
+  .vax-item strong { display: block; font-size: 14px; font-weight: 800; }
+  .vax-item span { font-size: 12px; color: var(--quiet); }
+  .vax-date { text-align: right; font-variant-numeric: tabular-nums; }
+  .vax-date strong { font-size: 13px; color: var(--green-dark); }
+
+  .toast {
+    position: fixed;
+    left: 50%;
+    bottom: 22px;
+    transform: translateX(-50%) translateY(20px);
+    background: #17201C;
+    color: #fff;
+    font-size: 13px;
+    font-weight: 700;
+    padding: 10px 16px;
+    border-radius: 999px;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 180ms ease, transform 180ms ease;
+    z-index: 99;
+  }
+  .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+
+  .footer-note {
+    font-size: 12px;
+    color: var(--quiet);
+    line-height: 1.6;
+    padding: 6px 4px 0;
+    border-top: 1px solid var(--line);
+  }
+  .footer-note a { color: var(--green); font-weight: 700; text-decoration: none; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="topbar">
+    <a class="back-link" href="../">← 붉은돼지 도구함 전체</a>
+    <a class="sister-link" href="../obgyn/">🏥 분만병원·조리원 3초 찾기 →</a>
+  </div>
+
+  <header class="hero">
+    <h1>한곳에서 바로 확인하는 생활 계산기·코스 짜기</h1>
+    <p>지원금 자격부터 청약 가점, 대출 이자, 예방접종 날짜, 데이트와 연령별 아이 나들이 코스, 출발지에서 떠나는 전국 여행 코스까지 필요한 것만 골라 바로 확인하세요.</p>
+    <div class="hero-badges">
+      <span class="hero-badge">🔒 입력값 저장 안 함</span>
+      <span class="hero-badge neutral">새로고침하면 초기화</span>
+      <span class="hero-badge neutral">2027년 기준 반영</span>
+    </div>
+  </header>
+
+  <nav class="tabs" role="tablist" aria-label="생활 도구 7종">
+    <button class="tab active" data-tab="welfare" role="tab" aria-selected="true"><strong>지원금</strong><span>자격·금액</span></button>
+    <button class="tab" data-tab="housing" role="tab" aria-selected="false"><strong>청약 가점</strong><span>84점 만점</span></button>
+    <button class="tab" data-tab="loan" role="tab" aria-selected="false"><strong>대출 이자</strong><span>월 상환액</span></button>
+    <button class="tab" data-tab="vaccine" role="tab" aria-selected="false"><strong>예방접종</strong><span>예정일</span></button>
+    <button class="tab" data-tab="date" role="tab" aria-selected="false"><strong>데이트</strong><span>코스 짜기</span></button>
+    <button class="tab" data-tab="kids" role="tab" aria-selected="false"><strong>아이 나들이</strong><span>연령별 코스</span></button>
+    <button class="tab" data-tab="travel" role="tab" aria-selected="false"><strong>전국 여행</strong><span>당일~2박3일</span></button>
+  </nav>
+
+  <!-- 1. 지원금 -->
+  <section class="panel active" id="panel-welfare" role="tabpanel">
+    <div class="panel-head">
+      <span class="panel-kicker">계산기 1</span>
+      <h2>지원금 자격·금액 계산기</h2>
+      <p>가구원 수와 월 소득을 넣으면 2027년 기준 중위소득의 몇 %인지, 어느 급여 구간에 드는지 바로 보여줍니다.</p>
+    </div>
+
+    <div class="field">
+      <span class="field-label">가구원 수</span>
+      <div class="chips" id="w-size-chips"></div>
+      <p class="field-hint">주민등록상 같은 가구에 사는 사람 수입니다. 8인 이상은 7인 값에 1명당 511,732원을 더해 계산하세요.</p>
+    </div>
+
+    <div class="field">
+      <span class="field-label">월 소득인정액</span>
+      <div class="input-box">
+        <input id="w-income" type="text" inputmode="numeric" value="3,600,000" aria-label="월 소득인정액">
+        <span class="input-unit">원</span>
+      </div>
+      <div class="chips" id="w-quick-income"></div>
+      <p class="field-hint">월급만이 아니라 재산까지 소득으로 바꿔 합친 금액이 소득인정액입니다. 모르면 월 소득 총액을 넣어 대략 확인하세요.</p>
+    </div>
+
+    <div class="result-box" id="w-result"></div>
+
+    <div class="actions">
+      <button class="btn primary" id="w-copy">결과 복사하기</button>
+      <button class="btn ghost" id="w-reset">입력 초기화</button>
+    </div>
+
+    <div class="field">
+      <div class="table-title">
+        <span>2027년 가구원 수별 기준 금액표</span>
+        <small>보건복지부 고시 제2026-157호 (2027.1.1 시행)</small>
+      </div>
+      <div class="median-grid" id="w-median-grid"></div>
+    </div>
+  </section>
+
+  <!-- 2. 청약 가점 -->
+  <section class="panel" id="panel-housing" role="tabpanel">
+    <div class="panel-head">
+      <span class="panel-kicker">계산기 2</span>
+      <h2>청약 가점 계산기 (84점 만점)</h2>
+      <p>무주택 기간·부양가족 수·청약통장 가입기간을 고르면 민영주택 청약 가점 합계를 바로 계산합니다.</p>
+    </div>
+
+    <div class="row-2">
+      <div class="field">
+        <span class="field-label">무주택 기간 (최대 32점)</span>
+        <div class="input-box">
+          <select id="h-homeless" aria-label="무주택 기간"></select>
+        </div>
+        <p class="field-hint">만 30세부터 계산합니다. 만 30세 전 혼인했으면 혼인신고일 기준이에요.</p>
+      </div>
+      <div class="field">
+        <span class="field-label">부양가족 수 (본인 제외 · 최대 35점)</span>
+        <div class="input-box">
+          <select id="h-deps" aria-label="부양가족 수"></select>
+        </div>
+        <p class="field-hint">배우자·직계존속(3년 이상 동거)·직계비속 기준입니다.</p>
+      </div>
+    </div>
+
+    <div class="field">
+      <span class="field-label">청약통장 가입기간 (최대 17점)</span>
+      <div class="input-box">
+        <select id="h-account" aria-label="청약통장 가입기간"></select>
+      </div>
+      <p class="field-hint">가입일~입주자모집공고일 기준. 배우자 통장 합산 최대 3점 혜택은 공고별로 따로 확인하세요.</p>
+    </div>
+
+    <div class="result-box" id="h-result"></div>
+
+    <div class="actions">
+      <button class="btn primary" id="h-copy">결과 복사하기</button>
+    </div>
+  </section>
+
+  <!-- 3. 대출 이자 -->
+  <section class="panel" id="panel-loan" role="tabpanel">
+    <div class="panel-head">
+      <span class="panel-kicker">계산기 3</span>
+      <h2>대출 이자·월 상환액 계산기</h2>
+      <p>원금·연 금리·기간·상환 방식을 고르면 매달 나가는 금액과 총 이자를 바로 비교해 드립니다.</p>
+    </div>
+
+    <div class="field">
+      <span class="field-label">대출 원금</span>
+      <div class="input-box">
+        <input id="l-principal" type="text" inputmode="numeric" value="100,000,000" aria-label="대출 원금">
+        <span class="input-unit">원</span>
+      </div>
+      <div class="chips" id="l-quick-principal"></div>
+    </div>
+
+    <div class="row-2">
+      <div class="field">
+        <span class="field-label">연 금리</span>
+        <div class="input-box">
+          <input id="l-rate" type="number" step="0.05" min="0" max="30" value="4.2" aria-label="연 금리">
+          <span class="input-unit">%</span>
+        </div>
+      </div>
+      <div class="field">
+        <span class="field-label">상환 기간</span>
+        <div class="input-box">
+          <input id="l-years" type="number" step="1" min="1" max="50" value="20" aria-label="상환 기간">
+          <span class="input-unit">년</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="field">
+      <span class="field-label">상환 방식</span>
+      <div class="chips" id="l-method-chips">
+        <button class="chip active" data-val="equal_pi">원리금균등</button>
+        <button class="chip" data-val="equal_p">원금균등</button>
+        <button class="chip" data-val="bullet">만기일시</button>
+      </div>
+    </div>
+
+    <div class="result-box" id="l-result"></div>
+
+    <div class="actions">
+      <button class="btn primary" id="l-copy">결과 복사하기</button>
+    </div>
+  </section>
+
+  <!-- 4. 예방접종 -->
+  <section class="panel" id="panel-vaccine" role="tabpanel">
+    <div class="panel-head">
+      <span class="panel-kicker">계산기 4</span>
+      <h2>아기 예방접종 예정일 미리보기</h2>
+      <p>출생일을 넣으면 2026년 질병관리청 표준예방접종 기준 주요 예정일을 바로 계산합니다.</p>
+    </div>
+
+    <div class="field">
+      <span class="field-label">아기 생년월일</span>
+      <div class="input-box">
+        <input id="v-birth" type="date" aria-label="아기 생년월일">
+      </div>
+      <p class="field-hint">입력한 날짜는 서버로 전송되지 않고 화면에서만 계산됩니다.</p>
+    </div>
+
+    <div class="result-box" id="v-result"></div>
+
+    <div class="actions">
+      <a class="btn primary" href="../baby-vaccine/">상세 예방접종·이유식 계산기 열기 →</a>
+      <a class="btn ghost" href="https://nip.kdca.go.kr" target="_blank" rel="noopener">질병관리청 예방접종도우미</a>
+    </div>
+  </section>
+
+  <!-- 5. 데이트 -->
+  <section class="panel" id="panel-date" role="tabpanel">
+    <div class="panel-head">
+      <span class="panel-kicker">기능 5</span>
+      <h2>데이트 코스 짜기</h2>
+      <p>지역, 시간, 실내·실외, 예산을 고르면 시간표 코스를 짜 드립니다. 장소마다 지도 버튼으로 바로 길을 찾을 수 있어요.</p>
+    </div>
+
+    <div class="field">
+      <span class="field-label">지역</span>
+      <div class="chips" id="d-region-chips"></div>
+    </div>
+
+    <div class="row-2">
+      <div class="field">
+        <span class="field-label">시간</span>
+        <div class="chips" id="d-dur-chips">
+          <button class="chip" data-val="2">2시간</button>
+          <button class="chip active" data-val="3">3시간</button>
+          <button class="chip" data-val="4">반나절</button>
+          <button class="chip" data-val="7">하루</button>
+        </div>
+      </div>
+      <div class="field">
+        <span class="field-label">시작 시간</span>
+        <div class="chips" id="d-start-chips">
+          <button class="chip active" data-val="600">오전 10시</button>
+          <button class="chip" data-val="780">오후 1시</button>
+          <button class="chip" data-val="960">오후 4시</button>
+          <button class="chip" data-val="1080">오후 6시</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="row-2">
+      <div class="field">
+        <span class="field-label">실내 / 실외</span>
+        <div class="chips" id="d-env-chips">
+          <button class="chip active" data-val="any">상관없음</button>
+          <button class="chip" data-val="in">실내 위주</button>
+          <button class="chip" data-val="out">실외 위주</button>
+        </div>
+      </div>
+      <div class="field">
+        <span class="field-label">예산</span>
+        <div class="chips" id="d-budget-chips">
+          <button class="chip" data-val="free">무료 위주</button>
+          <button class="chip active" data-val="normal">보통</button>
+          <button class="chip" data-val="high">넉넉하게</button>
+        </div>
+        <p class="field-hint">무료 위주는 입장료 없는 장소만, 보통은 저렴한 입장료까지, 넉넉하게는 유료 시설까지 포함합니다.</p>
+      </div>
+    </div>
+
+    <div class="result-box" id="d-result"></div>
+  </section>
+
+  <!-- 6. 아이 나들이 -->
+  <section class="panel" id="panel-kids" role="tabpanel">
+    <div class="panel-head">
+      <span class="panel-kicker">기능 6</span>
+      <h2>아이 나들이 코스 짜기</h2>
+      <p>아이 연령, 지역, 시간, 실내·실외를 고르면 시간표 코스를 짜 드립니다. 유아는 낮잠·수유 휴식을 넣고, 장소마다 유모차·주차·예약 확인 표시와 지도 버튼을 붙입니다.</p>
+    </div>
+
+    <div class="field">
+      <span class="field-label">아이 연령</span>
+      <div class="chips" id="k-age-chips">
+        <button class="chip active" data-val="toddler">유아 · 0~36개월</button>
+        <button class="chip" data-val="preschool">미취학아동 · 4~7세</button>
+        <button class="chip" data-val="elem">초등생 · 8~13세</button>
+      </div>
+      <p class="field-hint" id="k-age-hint">한곳에 오래 머물지 않게 짧게 잡고, 수유·기저귀·낮잠 휴식을 코스에 넣습니다.</p>
+    </div>
+
+    <div class="field">
+      <span class="field-label">지역</span>
+      <div class="chips" id="k-region-chips"></div>
+    </div>
+
+    <div class="row-2">
+      <div class="field">
+        <span class="field-label">시간</span>
+        <div class="chips" id="k-dur-chips">
+          <button class="chip" data-val="2">2시간</button>
+          <button class="chip active" data-val="3">3시간</button>
+          <button class="chip" data-val="4">반나절</button>
+          <button class="chip" data-val="7">하루</button>
+        </div>
+      </div>
+      <div class="field">
+        <span class="field-label">시작 시간</span>
+        <div class="chips" id="k-start-chips">
+          <button class="chip active" data-val="600">오전 10시</button>
+          <button class="chip" data-val="780">오후 1시</button>
+          <button class="chip" data-val="900">오후 3시</button>
+        </div>
+        <p class="field-hint">유아는 낮잠 시간을 피해 시작하는 편이 좋습니다.</p>
+      </div>
+    </div>
+
+    <div class="field">
+      <span class="field-label">실내 / 실외</span>
+      <div class="chips" id="k-env-chips">
+        <button class="chip" data-val="any">상관없음</button>
+        <button class="chip active" data-val="in">실내 위주</button>
+        <button class="chip" data-val="out">실외 위주</button>
+      </div>
+      <p class="field-hint">비·미세먼지가 심한 날은 실내 위주, 날씨 좋은 날은 실외 위주를 고르세요.</p>
+    </div>
+
+    <div class="result-box" id="k-result"></div>
+  </section>
+
+  <!-- 7. 전국 여행 -->
+  <section class="panel" id="panel-travel" role="tabpanel">
+    <div class="panel-head">
+      <span class="panel-kicker">기능 7</span>
+      <h2>전국 여행 코스 추천</h2>
+      <p>출발지와 일정·테마를 고르면 무리 없는 동선의 전국 여행 코스와 지도 링크를 바로 보여줍니다.</p>
+    </div>
+
+    <div class="field">
+      <span class="field-label">출발지</span>
+      <div class="chips" id="t-from-chips">
+        <button class="chip active" data-val="대전">대전 출발</button>
+        <button class="chip" data-val="서울">서울 출발</button>
+        <button class="chip" data-val="부산">부산 출발</button>
+        <button class="chip" data-val="대구">대구 출발</button>
+        <button class="chip" data-val="광주">광주 출발</button>
+      </div>
+    </div>
+
+    <div class="row-2">
+      <div class="field">
+        <span class="field-label">일정</span>
+        <div class="chips" id="t-days-chips">
+          <button class="chip" data-val="1">당일</button>
+          <button class="chip active" data-val="2">1박 2일</button>
+          <button class="chip" data-val="3">2박 3일</button>
+        </div>
+      </div>
+      <div class="field">
+        <span class="field-label">분위기</span>
+        <div class="chips" id="t-theme-chips">
+          <button class="chip active" data-val="family">가족·힐링</button>
+          <button class="chip" data-val="nature">바다·자연</button>
+          <button class="chip" data-val="city">도시·미식</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="result-box" id="t-result"></div>
+  </section>
+
+  <footer class="footer-note">
+    이 도구의 모든 계산·코스 결과는 참고용입니다. 실제 복지 수급 자격은 소득·재산 조사 결과와 지자체 심사에 따라 달라지며, 대출 금리·청약 가점·예방접종 시기·장소별 영업시간·휴관일·입장료·유모차 동선은 방문·신청 전 공식 기관과 지도 앱에서 반드시 확인하세요. · 기준일: 2026-12-29 · 운영: <a href="https://semi2929.tistory.com/" target="_blank" rel="noopener">붉은돼지 블로그</a>
+  </footer>
+</div>
+
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script>
+(() => {
+  const $ = (s, el = document) => el.querySelector(s);
+  const $$ = (s, el = document) => Array.from(el.querySelectorAll(s));
+  const fmt = n => Math.round(n).toLocaleString('ko-KR');
+  const parseNum = s => Math.max(0, Number(String(s || '').replace(/[^0-9]/g, '')) || 0);
+  const fmtTime = mins => {
+    const m = ((mins % 1440) + 1440) % 1440;
+    const h = Math.floor(m / 60);
+    const mm = String(m % 60).padStart(2, '0');
+    return `${String(h).padStart(2, '0')}:${mm}`;
+  };
+  const fmtKoTime = mins => {
+    const m = ((mins % 1440) + 1440) % 1440;
+    const h = Math.floor(m / 60);
+    const mm = String(m % 60).padStart(2, '0');
+    const ap = h < 12 ? '오전' : '오후';
+    const hh = h === 0 ? 12 : (h > 12 ? h - 12 : h);
+    return `${ap} ${hh}:${mm}`;
+  };
+  const mapLinks = name => {
+    const q = encodeURIComponent(name);
+    return `
+      <a class="mini-btn map" href="https://map.kakao.com/link/search/${q}" target="_blank" rel="noopener">카카오맵</a>
+      <a class="mini-btn map" href="https://map.naver.com/p/search/${q}" target="_blank" rel="noopener">네이버지도</a>
+    `;
+  };
+  function toast(msg) {
+    const t = $('#toast');
+    t.textContent = msg;
+    t.classList.add('show');
+    clearTimeout(toast._timer);
+    toast._timer = setTimeout(() => t.classList.remove('show'), 2200);
+  }
+  function copyText(text) {
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(text).then(() => toast('결과를 복사했어요')).catch(() => fallbackCopy(text));
+    } else fallbackCopy(text);
+  }
+  function fallbackCopy(text) {
+    const ta = document.createElement('textarea');
+    ta.value = text;
+    document.body.appendChild(ta);
+    ta.select();
+    try { document.execCommand('copy'); toast('결과를 복사했어요'); } catch { toast('복사에 실패했어요'); }
+    ta.remove();
+  }
+
+  // Tab switching
+  $$('.tab').forEach(btn => {
+    btn.addEventListener('click', () => {
+      const id = btn.dataset.tab;
+      $$('.tab').forEach(b => {
+        const on = b === btn;
+        b.classList.toggle('active', on);
+        b.setAttribute('aria-selected', on ? 'true' : 'false');
+      });
+      $$('.panel').forEach(p => p.classList.toggle('active', p.id === `panel-${id}`));
+      history.replaceState(null, '', `#${id}`);
+    });
+  });
+  const initHash = location.hash.replace('#', '');
+  if (initHash && $(`.tab[data-tab="${initHash}"]`)) {
+    $(`.tab[data-tab="${initHash}"]`).click();
+  }
+
+  // ---------------- 1. 지원금 (2027 기준 중위소득) ----------------
+  const MEDIAN_2027 = {
+    1: 2736042,
+    2: 4480645,
+    3: 5718091,
+    4: 6929885,
+    5: 8063019,
+    6: 9129201,
+    7: 10152665
+  };
+  const TIERS = [
+    { key: '생계급여', pct: 0.32, desc: '기준 중위소득 32% 이하' },
+    { key: '의료급여', pct: 0.40, desc: '기준 중위소득 40% 이하' },
+    { key: '주거급여', pct: 0.48, desc: '기준 중위소득 48% 이하' },
+    { key: '교육급여·차상위', pct: 0.50, desc: '기준 중위소득 50% 이하' },
+    { key: '한부모가족', pct: 0.66, desc: '기준 중위소득 66% 이하 (가구 기준)' }
+  ];
+  let wSize = 4;
+
+  $('#w-size-chips').innerHTML = [1,2,3,4,5,6,7].map(n =>
+    `<button class="chip ${n === wSize ? 'active' : ''}" data-size="${n}">${n}인</button>`
+  ).join('');
+  $('#w-quick-income').innerHTML = [100,150,200,250,300,350,400,500].map(m =>
+    `<button class="chip sm" data-amt="${m * 10000}">${m}만 원</button>`
+  ).join('');
+
+  function renderWelfare() {
+    const income = parseNum($('#w-income').value);
+    const base = MEDIAN_2027[wSize];
+    const ratio = base ? (income / base) * 100 : 0;
+    const fillW = Math.min(100, Math.max(0, ratio));
+
+    const rows = TIERS.map(t => {
+      const cut = Math.round(base * t.pct);
+      const ok = income <= cut;
+      const diff = Math.abs(income - cut);
+      return `
+        <div class="benefit-row">
+          <div class="benefit-left">
+            <strong>${t.key}</strong>
+            <span>${t.desc}</span>
+          </div>
+          <div class="benefit-right">
+            <div class="benefit-amt">
+              <strong>${fmt(cut)}원</strong>
+              <span>${ok ? `기준선보다 ${fmt(diff)}원 여유` : `기준선보다 ${fmt(diff)}원 초과`}</span>
+            </div>
+            <span class="status-pill ${ok ? 'ok' : 'no'}">${ok ? '가능권' : '초과'}</span>
+          </div>
+        </div>
+      `;
+    }).join('');
+
+    $('#w-result').innerHTML = `
+      <div>
+        <div class="result-kicker">${wSize}인 가구 · 기준 중위소득 대비</div>
+        <div class="result-big">${ratio.toFixed(1)}<small>%</small></div>
+        <p class="result-sub">월 소득인정액 <strong>${fmt(income)}원</strong> · ${wSize}인 가구 중위소득은 <strong>${fmt(base)}원</strong>입니다.</p>
+      </div>
+      <div class="gauge-wrap">
+        <div class="gauge-track"><div class="gauge-fill" style="width:${fillW}%"></div></div>
+        <div class="gauge-marks">
+          <span class="gauge-mark" style="left:32%">생계 32</span>
+          <span class="gauge-mark" style="left:44%">의료·주거</span>
+          <span class="gauge-mark" style="left:50%">교육·차상위 50</span>
+          <span class="gauge-mark" style="left:66%">한부모 66</span>
+        </div>
+      </div>
+      <div class="benefit-list">${rows}</div>
+    `;
+
+    $('#w-median-grid').innerHTML = [1,2,3,4,5,6,7].map(n => {
+      const b = MEDIAN_2027[n];
+      return `
+        <div class="median-card ${n === wSize ? 'active' : ''}" data-size="${n}">
+          <h4>${n}인 가구${n === wSize ? ' · 선택 중' : ''}</h4>
+          <div class="median-line"><span>기준 중위소득 100%</span><strong>${fmt(b)}원</strong></div>
+          <div class="median-line"><span>생계급여 32%</span><strong>${fmt(Math.round(b * 0.32))}원</strong></div>
+          <div class="median-line"><span>의료급여 40%</span><strong>${fmt(Math.round(b * 0.40))}원</strong></div>
+          <div class="median-line"><span>주거급여 48%</span><strong>${fmt(Math.round(b * 0.48))}원</strong></div>
+          <div class="median-line"><span>교육급여·차상위 50%</span><strong>${fmt(Math.round(b * 0.50))}원</strong></div>
+          <div class="median-line"><span>한부모가족 66%</span><strong>${fmt(Math.round(b * 0.66))}원</strong></div>
+        </div>
+      `;
+    }).join('');
+    $$('#w-median-grid .median-card').forEach(c => {
+      c.addEventListener('click', () => {
+        wSize = Number(c.dataset.size);
+        $$('#w-size-chips .chip').forEach(b => b.classList.toggle('active', Number(b.dataset.size) === wSize));
+        renderWelfare();
+      });
+    });
+  }
+
+  $$('#w-size-chips .chip').forEach(b => {
+    b.addEventListener('click', () => {
+      wSize = Number(b.dataset.size);
+      $$('#w-size-chips .chip').forEach(x => x.classList.toggle('active', x === b));
+      renderWelfare();
+    });
+  });
+  $$('#w-quick-income .chip').forEach(b => {
+    b.addEventListener('click', () => {
+      $('#w-income').value = fmt(Number(b.dataset.amt));
+      renderWelfare();
+    });
+  });
+  $('#w-income').addEventListener('input', e => {
+    const n = parseNum(e.target.value);
+    e.target.value = n ? fmt(n) : '';
+    renderWelfare();
+  });
+  $('#w-copy').addEventListener('click', () => {
+    const income = parseNum($('#w-income').value);
+    const base = MEDIAN_2027[wSize];
+    const ratio = ((income / base) * 100).toFixed(1);
+    const okList = TIERS.filter(t => income <= Math.round(base * t.pct)).map(t => t.key).join(', ') || '해당 없음';
+    copyText(`[2027 지원금 자격 계산]\n${wSize}인 가구 / 월 소득인정액 ${fmt(income)}원\n중위소득(${fmt(base)}원) 대비 ${ratio}%\n가능권: ${okList}`);
+  });
+  $('#w-reset').addEventListener('click', () => {
+    wSize = 4;
+    $$('#w-size-chips .chip').forEach(x => x.classList.toggle('active', Number(x.dataset.size) === 4));
+    $('#w-income').value = '3,600,000';
+    renderWelfare();
+    toast('초기화했어요');
+  });
+  renderWelfare();
+
+  // ---------------- 2. 청약 가점 (84점) ----------------
+  const HOMELESS_OPTS = [
+    ['만 30세 미만 미혼 (0점)', 0],
+    ['1년 미만 (2점)', 2], ['1년 이상~2년 미만 (4점)', 4], ['2년 이상~3년 미만 (6점)', 6],
+    ['3년 이상~4년 미만 (8점)', 8], ['4년 이상~5년 미만 (10점)', 10], ['5년 이상~6년 미만 (12점)', 12],
+    ['6년 이상~7년 미만 (14점)', 14], ['7년 이상~8년 미만 (16점)', 16], ['8년 이상~9년 미만 (18점)', 18],
+    ['9년 이상~10년 미만 (20점)', 20], ['10년 이상~11년 미만 (22점)', 22], ['11년 이상~12년 미만 (24점)', 24],
+    ['12년 이상~13년 미만 (26점)', 26], ['13년 이상~14년 미만 (28점)', 28], ['14년 이상~15년 미만 (30점)', 30],
+    ['15년 이상 (32점)', 32]
+  ];
+  const DEPS_OPTS = [
+    ['0명 (5점)', 5], ['1명 (10점)', 10], ['2명 (15점)', 15], ['3명 (20점)', 20],
+    ['4명 (25점)', 25], ['5명 (30점)', 30], ['6명 이상 (35점)', 35]
+  ];
+  const ACC_OPTS = [
+    ['6개월 미만 (1점)', 1], ['6개월~1년 미만 (2점)', 2], ['1년~2년 미만 (3점)', 3],
+    ['2년~3년 미만 (4점)', 4], ['3년~4년 미만 (5점)', 5], ['4년~5년 미만 (6점)', 6],
+    ['5년~6년 미만 (7점)', 7], ['6년~7년 미만 (8점)', 8], ['7년~8년 미만 (9점)', 9],
+    ['8년~9년 미만 (10점)', 10], ['9년~10년 미만 (11점)', 11], ['10년~11년 미만 (12점)', 12],
+    ['11년~12년 미만 (13점)', 13], ['12년~13년 미만 (14점)', 14], ['13년~14년 미만 (15점)', 15],
+    ['14년~15년 미만 (16점)', 16], ['15년 이상 (17점)', 17]
+  ];
+  $('#h-homeless').innerHTML = HOMELESS_OPTS.map(([l, v], i) => `<option value="${v}" ${i===6?'selected':''}>${l}</option>`).join('');
+  $('#h-deps').innerHTML = DEPS_OPTS.map(([l, v], i) => `<option value="${v}" ${i===2?'selected':''}>${l}</option>`).join('');
+  $('#h-account').innerHTML = ACC_OPTS.map(([l, v], i) => `<option value="${v}" ${i===7?'selected':''}>${l}</option>`).join('');
+
+  function renderHousing() {
+    const a = Number($('#h-homeless').value);
+    const b = Number($('#h-deps').value);
+    const c = Number($('#h-account').value);
+    const total = a + b + c;
+    const pct = (total / 84) * 100;
+    let tip = '인기 단지는 추첨제 물량이나 특별공급(신혼·생애최초·다자녀·노부모)도 함께 노려보세요.';
+    if (total >= 65) tip = '수도권 인기 단지에서도 경쟁력이 높은 고가점 구간입니다.';
+    else if (total >= 50) tip = '지방 광역시·비규제 핵심 단지는 당첨권에 들 수 있는 구간입니다.';
+    $('#h-result').innerHTML = `
+      <div>
+        <div class="result-kicker">예상 민영주택 청약 가점</div>
+        <div class="result-big">${total}<small>/ 84점</small></div>
+        <p class="result-sub">${tip}</p>
+      </div>
+      <div class="gauge-wrap">
+        <div class="gauge-track"><div class="gauge-fill" style="width:${pct}%"></div></div>
+      </div>
+      <div class="metrics">
+        <div class="metric"><span>무주택 기간</span><strong>${a}점 / 32점</strong></div>
+        <div class="metric"><span>부양가족 수</span><strong>${b}점 / 35점</strong></div>
+        <div class="metric"><span>통장 가입기간</span><strong>${c}점 / 17점</strong></div>
+      </div>
+    `;
+  }
+  ['#h-homeless', '#h-deps', '#h-account'].forEach(id => $(id).addEventListener('change', renderHousing));
+  $('#h-copy').addEventListener('click', () => {
+    const a = Number($('#h-homeless').value), b = Number($('#h-deps').value), c = Number($('#h-account').value);
+    copyText(`[청약 가점 계산]\n총점: ${a+b+c}점 / 84점\n무주택 ${a}점 · 부양가족 ${b}점 · 통장 ${c}점`);
+  });
+  renderHousing();
+
+  // ---------------- 3. 대출 이자 ----------------
+  let lMethod = 'equal_pi';
+  $('#l-quick-principal').innerHTML = [1000,3000,5000,10000,20000,30000,50000].map(m =>
+    `<button class="chip sm" data-amt="${m * 10000}">${m >= 10000 ? `${m/10000}억` : `${m.toLocaleString()}만`}</button>`
+  ).join('');
+  $$('#l-quick-principal .chip').forEach(b => b.addEventListener('click', () => {
+    $('#l-principal').value = fmt(Number(b.dataset.amt));
+    renderLoan();
+  }));
+  $('#l-principal').addEventListener('input', e => {
+    const n = parseNum(e.target.value);
+    e.target.value = n ? fmt(n) : '';
+    renderLoan();
+  });
+  ['#l-rate', '#l-years'].forEach(id => $(id).addEventListener('input', renderLoan));
+  $$('#l-method-chips .chip').forEach(b => b.addEventListener('click', () => {
+    lMethod = b.dataset.val;
+    $$('#l-method-chips .chip').forEach(x => x.classList.toggle('active', x === b));
+    renderLoan();
+  }));
+
+  function calcLoan() {
+    const P = parseNum($('#l-principal').value);
+    const annual = Math.max(0, Number($('#l-rate').value) || 0);
+    const years = Math.max(1, Math.min(50, Number($('#l-years').value) || 1));
+    const n = Math.round(years * 12);
+    const r = annual / 100 / 12;
+    let firstPay = 0, lastPay = 0, totalInt = 0;
+    if (lMethod === 'equal_pi') {
+      if (r === 0) firstPay = lastPay = P / n;
+      else firstPay = lastPay = P * r * Math.pow(1 + r, n) / (Math.pow(1 + r, n) - 1);
+      totalInt = firstPay * n - P;
+    } else if (lMethod === 'equal_p') {
+      const mp = P / n;
+      firstPay = mp + P * r;
+      lastPay = mp + mp * r;
+      totalInt = r * P * (n + 1) / 2;
+    } else {
+      firstPay = lastPay = P * r;
+      totalInt = firstPay * n;
+    }
+    return { P, annual, years, n, firstPay, lastPay, totalInt, totalPay: P + totalInt };
+  }
+  function renderLoan() {
+    const d = calcLoan();
+    const pPct = d.totalPay ? (d.P / d.totalPay) * 100 : 100;
+    const payLabel = lMethod === 'equal_pi' ? '매달 내는 금액 (원리금균등)'
+      : lMethod === 'equal_p' ? '첫 달 상환액 (원금균등 · 점차 감소)'
+      : '매달 내는 이자 (만기일시)';
+    $('#l-result').innerHTML = `
+      <div>
+        <div class="result-kicker">${payLabel}</div>
+        <div class="result-big">${fmt(d.firstPay)}<small>원</small></div>
+        ${lMethod === 'equal_p' ? `<p class="result-sub">마지막 달에는 <strong>${fmt(d.lastPay)}원</strong>까지 줄어듭니다.</p>` : ''}
+        ${lMethod === 'bullet' ? `<p class="result-sub">만기 시 원금 <strong>${fmt(d.P)}원</strong>을 한 번에 상환합니다.</p>` : ''}
+      </div>
+      <div class="gauge-wrap">
+        <div class="gauge-track"><div class="gauge-fill" style="width:${pPct}%"></div></div>
+        <div class="result-sub">원금 비중 ${pPct.toFixed(1)}% · 이자 비중 ${(100 - pPct).toFixed(1)}%</div>
+      </div>
+      <div class="metrics">
+        <div class="metric"><span>대출 원금</span><strong>${fmt(d.P)}원</strong></div>
+        <div class="metric"><span>총 이자</span><strong>${fmt(d.totalInt)}원</strong></div>
+        <div class="metric"><span>총 상환액</span><strong>${fmt(d.totalPay)}원</strong></div>
+      </div>
+    `;
+  }
+  $('#l-copy').addEventListener('click', () => {
+    const d = calcLoan();
+    const name = lMethod === 'equal_pi' ? '원리금균등' : (lMethod === 'equal_p' ? '원금균등' : '만기일시');
+    copyText(`[대출 이자 계산 · ${name}]\n원금 ${fmt(d.P)}원 / 연 ${d.annual}% / ${d.years}년\n첫 달 ${fmt(d.firstPay)}원 · 총 이자 ${fmt(d.totalInt)}원`);
+  });
+  renderLoan();
+
+  // ---------------- 4. 예방접종 미리보기 ----------------
+  const VAX_SCHEDULE = [
+    { label: '출생 직후 (BCG·B형간염 1차)', addM: 0, addD: 0 },
+    { label: '생후 1개월 (B형간염 2차)', addM: 1, addD: 0 },
+    { label: '생후 2개월 (DTaP·IPV·Hib·PCV·로타 1차)', addM: 2, addD: 0 },
+    { label: '생후 4개월 (2차 기초접종)', addM: 4, addD: 0 },
+    { label: '생후 6개월 (3차 · B형간염 3차)', addM: 6, addD: 0 },
+    { label: '생후 12개월 (MMR·수두·Hib·PCV·A형간염 1차)', addM: 12, addD: 0 },
+    { label: '생후 15~18개월 (DTaP 4차 · A형간염 2차)', addM: 18, addD: 0 },
+    { label: '만 24개월 (일본뇌염 3차)', addM: 24, addD: 0 },
+    { label: '만 4~6세 (DTaP·IPV·MMR·일본뇌염 추가)', addM: 48, addD: 0 }
+  ];
+  const birthInput = $('#v-birth');
+  const today = new Date();
+  const defBirth = new Date(today.getFullYear() - 1, today.getMonth(), Math.min(28, today.getDate()));
+  birthInput.value = `${defBirth.getFullYear()}-${String(defBirth.getMonth()+1).padStart(2,'0')}-${String(defBirth.getDate()).padStart(2,'0')}`;
+
+  function renderVaccine() {
+    if (!birthInput.value) return;
+    const [y, m, d] = birthInput.value.split('-').map(Number);
+    const now0 = new Date(today.getFullYear(), today.getMonth(), today.getDate());
+    const monthsOld = (now0.getFullYear() - y) * 12 + (now0.getMonth() - (m - 1)) - (now0.getDate() < d ? 1 : 0);
+
+    const items = VAX_SCHEDULE.map(v => {
+      const target = new Date(y, (m - 1) + v.addM, d + v.addD);
+      const diff = Math.round((target - now0) / 86400000);
+      const dateStr = `${target.getFullYear()}.${String(target.getMonth()+1).padStart(2,'0')}.${String(target.getDate()).padStart(2,'0')}`;
+      const badge = diff < 0 ? `<span class="status-pill ok">시기 지남</span>`
+        : diff === 0 ? `<span class="status-pill warn">오늘!</span>`
+        : `<span class="status-pill warn">D-${diff}</span>`;
+      return `
+        <div class="vax-item">
+          <div><strong>${v.label}</strong><span>권장 시기: ${dateStr}</span></div>
+          <div class="vax-date">${badge}</div>
+        </div>
+      `;
+    }).join('');
+
+    $('#v-result').innerHTML = `
+      <div>
+        <div class="result-kicker">현재 월령 (만 나이 기준 약)</div>
+        <div class="result-big">생후 ${Math.max(0, monthsOld)}<small>개월</small></div>
+        <p class="result-sub">이유식 단계·돌 전 금지 식품·개별 체크리스트까지 보려면 아래 <strong>상세 계산기</strong>를 열어 주세요.</p>
+      </div>
+      <div class="benefit-list">${items}</div>
+    `;
+  }
+  birthInput.addEventListener('change', renderVaccine);
+  renderVaccine();
+
+  // ---------------- 5 & 6. 데이트 / 아이 나들이 ----------------
+  const REGIONS = ['대전','서울','부산','대구','인천','광주','울산','세종','제주'];
+  const DATE_SPOTS = {
+    대전: [
+      { n:'국립중앙과학관', d:'과학 전시와 체험 시설이 모인 곳. 비 오는 날에도 좋습니다.', tel:'042-601-7979', env:'in', cost:'free', min:90 },
+      { n:'한밭수목원', d:'도심 속 큰 수목원. 산책하며 이야기 나누기 좋습니다.', tel:'042-270-8452', env:'out', cost:'free', min:70 },
+      { n:'대전엑스포과학공원 한빛탑', d:'야경과 물빛광장 산책으로 마무리하기 좋은 명소입니다.', tel:'042-250-1111', env:'out', cost:'free', min:60 },
+      { n:'대전시립미술관', d:'차분하게 전시를 관람하기 좋은 실내 문화 공간입니다.', tel:'042-270-7370', env:'in', cost:'normal', min:70 },
+      { n:'성심당 본점·으능정이 거리', d:'대전 대표 빵집과 골목 산책을 함께 즐기기 좋습니다.', tel:'1588-8069', env:'in', cost:'normal', min:60 },
+      { n:'대전오월드', d:'동물원·플라워랜드를 하루 코스로 묶기 좋은 유료 시설입니다.', tel:'042-580-4820', env:'out', cost:'high', min:150 }
+    ],
+    서울: [
+      { n:'국립중앙박물관', d:'무료로 즐기는 방대한 전시와 사유의 방, 비 오는 날 추천.', tel:'02-2077-9000', env:'in', cost:'free', min:90 },
+      { n:'경복궁·삼청동', d:'고궁 산책 후 조용한 골목 카페로 이어지는 대표 코스.', tel:'02-3700-3900', env:'out', cost:'normal', min:80 },
+      { n:'더현대 서울', d:'실내 정원(사운즈 포레스트)과 전시·맛집이 한곳에 모여 있어요.', tel:'02-767-2233', env:'in', cost:'normal', min:90 },
+      { n:'서울숲·성수동 거리', d:'숲길 산책과 개성 있는 카페·팝업 구경을 한 번에.', tel:'02-460-2905', env:'out', cost:'free', min:80 },
+      { n:'롯데월드 아쿠아리움', d:'날씨 상관없이 즐기는 대형 실내 수족관.', tel:'1661-2000', env:'in', cost:'high', min:100 }
+    ],
+    부산: [
+      { n:'광안리 해변', d:'낮에는 바다, 밤에는 광안대교 야경이 어우러지는 산책길.', tel:'051-610-4000', env:'out', cost:'free', min:70 },
+      { n:'부산시립미술관·해운대', d:'전시 감상과 해운대 산책을 가볍게 묶기 좋아요.', tel:'051-744-2602', env:'in', cost:'free', min:80 },
+      { n:'감천문화마을', d:'알록달록 골목과 전망대 포토존이 매력적인 곳.', tel:'051-204-1444', env:'out', cost:'free', min:80 },
+      { n:'씨라이프 부산아쿠아리움', d:'해운대 앞 대표적인 실내 데이트 공간.', tel:'051-740-1700', env:'in', cost:'high', min:90 }
+    ],
+    대구: [
+      { n:'김광석 다시 그리기 길', d:'음악과 벽화가 있는 아기자기한 골목 산책 코스.', tel:'053-661-2191', env:'out', cost:'free', min:70 },
+      { n:'국립대구박물관', d:'조용하고 쾌적한 실내 전시 관람 명소.', tel:'053-768-6051', env:'in', cost:'free', min:80 },
+      { n:'수성못 유원지', d:'호숫가 산책과 야경, 카페거리가 한곳에.', tel:'053-666-2861', env:'out', cost:'free', min:70 },
+      { n:'이월드 83타워', d:'대구 시내 전망과 놀이기구를 함께 즐기는 코스.', tel:'053-620-0001', env:'out', cost:'high', min:120 }
+    ],
+    인천: [
+      { n:'송도 센트럴파크', d:'수상택시와 산책로, 야경이 아름다운 도심 공원.', tel:'032-721-4414', env:'out', cost:'free', min:80 },
+      { n:'인천 개항장 거리·차이나타운', d:'근대 건축물과 먹거리가 이어지는 이색 데이트.', tel:'032-760-7534', env:'out', cost:'normal', min:90 },
+      { n:'트라이보울·국립세계문자박물관', d:'실내에서 건축미와 전시를 함께 감상하기 좋아요.', tel:'032-290-2000', env:'in', cost:'free', min:80 }
+    ],
+    광주: [
+      { n:'국립아시아문화전당', d:'전시·도서관·광장을 한 번에 즐기는 복합문화공간.', tel:'1899-5566', env:'in', cost:'free', min:90 },
+      { n:'양림동 역사문화마을', d:'레트로 감성 골목과 근대 가옥 산책.', tel:'062-607-2321', env:'out', cost:'free', min:80 },
+      { n:'무등산 국립공원 증심사 지구', d:'가벼운 숲길 산책과 찻집으로 마무리하기 좋아요.', tel:'062-227-1187', env:'out', cost:'free', min:90 }
+    ],
+    울산: [
+      { n:'태화강 국가정원 십리대숲', d:'대나무 숲길 산책과 계절 꽃밭이 아름다운 명소.', tel:'052-229-3147', env:'out', cost:'free', min:80 },
+      { n:'울산박물관', d:'쾌적한 실내에서 역사와 산업사를 보는 공간.', tel:'052-229-4700', env:'in', cost:'free', min:80 },
+      { n:'간절곶 해안길', d:'탁 트인 동해 바다와 등대 풍경.', tel:'052-229-7551', env:'out', cost:'free', min:70 }
+    ],
+    세종: [
+      { n:'국립세종수목원', d:'사계절 온실이 있어 실내·실외 모두 즐기기 좋아요.', tel:'044-251-0001', env:'in', cost:'normal', min:90 },
+      { n:'세종호수공원', d:'넓은 호숫가 산책과 노을 감상 코스.', tel:'044-301-2515', env:'out', cost:'free', min:70 },
+      { n:'이응다리(금강보행교)', d:'원형 보행교 위에서 야경을 즐기기 좋은 명소.', tel:'044-300-2511', env:'out', cost:'free', min:60 }
+    ],
+    제주: [
+      { n:'아르떼뮤지엄 제주', d:'몰입형 미디어아트 전시, 비·바람 부는 날 추천.', tel:'1899-5008', env:'in', cost:'high', min:80 },
+      { n:'협재·금능 해변', d:'에메랄드빛 바다와 비양도 풍경을 천천히 걷는 코스.', tel:'064-728-3981', env:'out', cost:'free', min:70 },
+      { n:'제주현대미술관·저지문화예술인마을', d:'숲속 미술관과 조용한 카페 산책.', tel:'064-710-7801', env:'in', cost:'normal', min:80 }
+    ]
+  };
+
+  const KIDS_SPOTS = {
+    대전: [
+      { n:'대전어린이회관', d:'유아·미취학 아이가 놀며 체험하는 실내 공간입니다.', tel:'042-824-5500', env:'in', ages:['toddler','preschool'], min:70 },
+      { n:'대전엑스포아쿠아리움', d:'유모차로 이동하기 편한 실내 수족관 코스.', tel:'042-601-2500', env:'in', ages:['toddler','preschool','elem'], min:80 },
+      { n:'국립중앙과학관 꿈아띠체험관', d:'유아 전용 과학 체험관(사전 예약 필수 확인).', tel:'042-601-7979', env:'in', ages:['toddler','preschool','elem'], min:80 },
+      { n:'한밭수목원 열대식물원·광장', d:'유모차·킥보드 타기 좋은 평지 산책 코스.', tel:'042-270-8452', env:'out', ages:['toddler','preschool','elem'], min:70 }
+    ],
+    서울: [
+      { n:'서울상상나라', d:'어린이 체험 전시가 알찬 대표 실내 공간(사전 예약 확인).', tel:'02-6450-9500', env:'in', ages:['toddler','preschool','elem'], min:80 },
+      { n:'국립어린이박물관', d:'아이 눈높이 체험이 가득한 실내 박물관.', tel:'02-2077-9600', env:'in', ages:['toddler','preschool','elem'], min:70 },
+      { n:'서울어린이대공원', d:'동물원·놀이터가 넓어 가족 나들이에 좋아요.', tel:'02-450-9311', env:'out', ages:['toddler','preschool','elem'], min:110 },
+      { n:'롯데월드 아쿠아리움', d:'기저귀갈이대·수유실이 잘 갖춰진 실내 수족관.', tel:'1661-2000', env:'in', ages:['toddler','preschool','elem'], min:90 }
+    ],
+    부산: [
+      { n:'부산어린이대공원·삼정더파크 확인', d:'숲길과 야외 놀이터가 어우러진 가족 공원.', tel:'051-860-7800', env:'out', ages:['toddler','preschool','elem'], min:90 },
+      { n:'국립부산과학관', d:'유아 새싹누리관과 체험 전시가 뛰어난 실내 공간.', tel:'051-750-2300', env:'in', ages:['toddler','preschool','elem'], min:90 },
+      { n:'씨라이프 부산아쿠아리움', d:'해운대 실내 수족관, 유모차 동선 무난.', tel:'051-740-1700', env:'in', ages:['toddler','preschool','elem'], min:80 }
+    ],
+    대구: [
+      { n:'국립대구과학관', d:'유아 놀이터와 체험 전시가 풍부해요.', tel:'053-670-6114', env:'in', ages:['toddler','preschool','elem'], min:90 },
+      { n:'대구아쿠아리움', d:'동대구역 신세계 안이라 이동·수유가 매우 편해요.', tel:'053-247-8899', env:'in', ages:['toddler','preschool','elem'], min:80 },
+      { n:'달성공원·수성못 산책', d:'평지 위주 야외 산책 코스.', tel:'053-554-7907', env:'out', ages:['toddler','preschool','elem'], min:80 }
+    ],
+    인천: [
+      { n:'국립생물자원관', d:'무료로 관람하는 실내 생물 전시, 유아도 좋아해요.', tel:'032-590-7000', env:'in', ages:['toddler','preschool','elem'], min:80 },
+      { n:'송도 센트럴파크 잔디밭', d:'유모차 산책과 피크닉에 좋은 도심 공원.', tel:'032-721-4414', env:'out', ages:['toddler','preschool','elem'], min:80 }
+    ],
+    광주: [
+      { n:'국립광주과학관', d:'아이체험관·천체투영관 등 실내 체험이 탄탄해요.', tel:'062-960-6210', env:'in', ages:['toddler','preschool','elem'], min:90 },
+      { n:'국립아시아문화전당 어린이문화원', d:'유아·어린이 체험 특화 공간.', tel:'1899-5566', env:'in', ages:['toddler','preschool','elem'], min:80 },
+      { n:'광주우치공원', d:'야외 동물원·산책로 나들이 코스.', tel:'062-613-5841', env:'out', ages:['toddler','preschool','elem'], min:100 }
+    ],
+    울산: [
+      { n:'울산어린이테마파크', d:'아이 연령대별 놀이가 잘 구성된 공간.', tel:'052-229-8000', env:'in', ages:['toddler','preschool'], min:80 },
+      { n:'태화강 국가정원 잔디광장', d:'넓고 평탄해 아이와 걷기 좋아요.', tel:'052-229-3147', env:'out', ages:['toddler','preschool','elem'], min:80 }
+    ],
+    세종: [
+      { n:'국립어린이박물관(세종)', d:'영유아~초등 체험 중심 실내 박물관(사전 예약 확인).', tel:'044-251-3000', env:'in', ages:['toddler','preschool','elem'], min:80 },
+      { n:'국립세종수목원 사계절온실', d:'실내 온실과 야외 정원을 한 번에.', tel:'044-251-0001', env:'in', ages:['toddler','preschool','elem'], min:80 }
+    ],
+    제주: [
+      { n:'아쿠아플라넷 제주', d:'대형 수조와 유아 편의시설이 잘 갖춰진 실내 명소.', tel:'1833-7001', env:'in', ages:['toddler','preschool','elem'], min:100 },
+      { n:'제주항공우주박물관', d:'아이들이 열광하는 체험형 실내 박물관.', tel:'064-800-2000', env:'in', ages:['preschool','elem'], min:90 },
+      { n:'에코랜드 테마파크', d:'기차를 타고 숲을 도는 유아 친화 야외 코스.', tel:'064-802-8000', env:'out', ages:['toddler','preschool','elem'], min:110 }
+    ]
+  };
+
+  let dState = { region:'대전', dur:3, start:600, env:'any', budget:'normal' };
+  let kState = { age:'toddler', region:'대전', dur:3, start:600, env:'in' };
+
+  $('#d-region-chips').innerHTML = REGIONS.map(r => `<button class="chip ${r==='대전'?'active':''}" data-val="${r}">${r}</button>`).join('');
+  $('#k-region-chips').innerHTML = REGIONS.map(r => `<button class="chip ${r==='대전'?'active':''}" data-val="${r}">${r}</button>`).join('');
+
+  function bindChips(sel, cb) {
+    $$(sel + ' .chip').forEach(b => b.addEventListener('click', () => {
+      $$(sel + ' .chip').forEach(x => x.classList.toggle('active', x === b));
+      cb(b.dataset.val);
+    }));
+  }
+  bindChips('#d-region-chips', v => { dState.region = v; renderDate(); });
+  bindChips('#d-dur-chips', v => { dState.dur = Number(v); renderDate(); });
+  bindChips('#d-start-chips', v => { dState.start = Number(v); renderDate(); });
+  bindChips('#d-env-chips', v => { dState.env = v; renderDate(); });
+  bindChips('#d-budget-chips', v => { dState.budget = v; renderDate(); });
+
+  function pickSpots(list, env, budget, targetMin) {
+    const budgetOk = s => budget === 'high' ? true : (budget === 'normal' ? s.cost !== 'high' : s.cost === 'free');
+    let pool = list.filter(s => (env === 'any' || s.env === env) && (!budget || budgetOk(s)));
+    if (pool.length < 2) pool = list.filter(s => !budget || budgetOk(s));
+    if (pool.length === 0) pool = list;
+    const chosen = [];
+    let used = 0;
+    for (const s of pool) {
+      if (chosen.length >= 4) break;
+      if (chosen.length >= 2 && used + s.min > targetMin + 30) break;
+      chosen.push(s);
+      used += s.min + 20;
+    }
+    if (chosen.length === 1 && pool.length > 1) chosen.push(pool[1]);
+    return chosen;
+  }
+
+  function renderDate() {
+    const list = DATE_SPOTS[dState.region] || DATE_SPOTS['대전'];
+    const targetMin = dState.dur * 60;
+    const chosen = pickSpots(list, dState.env, dState.budget, targetMin);
+    let cur = dState.start;
+    const steps = [];
+    chosen.forEach((s, idx) => {
+      steps.push(`
+        <div class="stop">
+          <div class="stop-time">${fmtTime(cur)}</div>
+          <div class="stop-dot-col"><span class="stop-dot"></span></div>
+          <div class="stop-card">
+            <h4>${s.n}</h4>
+            <p>${s.d}</p>
+            <div class="stop-actions">
+              <a class="mini-btn" href="tel:${s.tel.replace(/[^0-9]/g,'')}">전화 ${s.tel}</a>
+              ${mapLinks(dState.region + ' ' + s.n)}
+            </div>
+            <div class="tag-row">
+              <span class="tag">${s.env === 'in' ? '실내' : '실외'}</span>
+              <span class="tag">${s.cost === 'free' ? '무료' : (s.cost === 'normal' ? '소액·보통' : '유료')}</span>
+              <span class="tag">약 ${s.min}분</span>
+              <span class="tag warn">주차·교통·영업시간 확인 필요</span>
+            </div>
+          </div>
+        </div>
+      `);
+      cur += s.min;
+      if (idx < chosen.length - 1) {
+        steps.push(`
+          <div class="stop">
+            <div class="stop-time">${fmtTime(cur)}</div>
+            <div class="stop-dot-col"><span class="stop-dot rest"></span></div>
+            <div class="stop-card rest">
+              <h4>이동·휴식</h4>
+              <p>다음 장소로 이동합니다. 위 지도 버튼으로 실제 소요 시간을 확인하세요.</p>
+              <div class="tag-row"><span class="tag">약 20분</span><span class="tag warn">교통 확인 필요</span></div>
+            </div>
+          </div>
+        `);
+        cur += 20;
+      }
+    });
+    const envLbl = dState.env === 'in' ? '실내 위주' : (dState.env === 'out' ? '실외 위주' : '실내·실외');
+    const budLbl = dState.budget === 'free' ? '무료 위주' : (dState.budget === 'high' ? '넉넉한 예산' : '보통 예산');
+    $('#d-result').innerHTML = `
+      <div>
+        <div class="result-kicker">${dState.region} · ${dState.dur}시간 · ${envLbl} · ${budLbl}</div>
+        <h3 class="course-title">${chosen.map(s => s.n).join(' → ')}</h3>
+        <p class="result-sub">${fmtKoTime(dState.start)} 시작, ${fmtKoTime(cur)}쯤 마무리하는 코스입니다. 장소마다 주차·교통·영업시간 확인이 필요합니다.</p>
+      </div>
+      <div class="timeline">${steps.join('')}</div>
+    `;
+  }
+  renderDate();
+
+  bindChips('#k-age-chips', v => {
+    kState.age = v;
+    $('#k-age-hint').textContent = v === 'toddler'
+      ? '한곳에 오래 머물지 않게 짧게 잡고, 수유·기저귀·낮잠 휴식을 코스에 넣습니다.'
+      : v === 'preschool'
+      ? '뛰어놀거나 직접 만져보는 체험 위주로 잡고 중간 간식 휴식을 넉넉히 넣습니다.'
+      : '박물관·과학관·역사 체험처럼 호기심을 채우는 코스로 묶습니다.';
+    renderKids();
+  });
+  bindChips('#k-region-chips', v => { kState.region = v; renderKids(); });
+  bindChips('#k-dur-chips', v => { kState.dur = Number(v); renderKids(); });
+  bindChips('#k-start-chips', v => { kState.start = Number(v); renderKids(); });
+  bindChips('#k-env-chips', v => { kState.env = v; renderKids(); });
+
+  function renderKids() {
+    const raw = KIDS_SPOTS[kState.region] || KIDS_SPOTS['대전'];
+    const byAge = raw.filter(s => s.ages.includes(kState.age));
+    const list = byAge.length ? byAge : raw;
+    const chosen = pickSpots(list, kState.env, null, kState.dur * 60);
+    let cur = kState.start;
+    const steps = [];
+    chosen.forEach((s, idx) => {
+      steps.push(`
+        <div class="stop">
+          <div class="stop-time">${fmtTime(cur)}</div>
+          <div class="stop-dot-col"><span class="stop-dot"></span></div>
+          <div class="stop-card">
+            <h4>${s.n}</h4>
+            <p>${s.d}</p>
+            <div class="stop-actions">
+              <a class="mini-btn" href="tel:${s.tel.replace(/[^0-9]/g,'')}">전화 ${s.tel}</a>
+              ${mapLinks(kState.region + ' ' + s.n)}
+            </div>
+            <div class="tag-row">
+              <span class="tag">${s.env === 'in' ? '실내' : '실외'}</span>
+              <span class="tag">약 ${s.min}분</span>
+              <span class="tag warn">주차 확인 필요</span>
+              <span class="tag warn">유모차 동선 확인 필요</span>
+              <span class="tag warn">수유실 확인 필요</span>
+              <span class="tag warn">예약 확인 필요</span>
+            </div>
+          </div>
+        </div>
+      `);
+      cur += s.min;
+      if (idx < chosen.length - 1) {
+        const isToddler = kState.age === 'toddler';
+        const restMin = isToddler ? 30 : 20;
+        steps.push(`
+          <div class="stop">
+            <div class="stop-time">${fmtTime(cur)}</div>
+            <div class="stop-dot-col"><span class="stop-dot rest"></span></div>
+            <div class="stop-card rest">
+              <h4>${isToddler ? '수유·기저귀 휴식' : '간식·이동 휴식'}</h4>
+              <p>${isToddler ? '수유실이나 조용한 곳에서 쉬어 가세요. 수유실·기저귀 교환대 위치는 장소마다 달라 확인이 필요합니다.' : '화장실과 물·간식을 챙기며 다음 장소로 이동하세요.'}</p>
+              <div class="tag-row"><span class="tag">약 ${restMin}분</span><span class="tag warn">${isToddler ? '수유실 확인 필요' : '이동 시간 확인'}</span></div>
+            </div>
+          </div>
+        `);
+        cur += restMin;
+      }
+    });
+    const ageLbl = kState.age === 'toddler' ? '유아(0~36개월)' : (kState.age === 'preschool' ? '미취학(4~7세)' : '초등생(8~13세)');
+    const envLbl = kState.env === 'in' ? '실내 위주' : (kState.env === 'out' ? '실외 위주' : '실내·실외');
+    $('#k-result').innerHTML = `
+      <div>
+        <div class="result-kicker">${ageLbl} · ${kState.region} · ${kState.dur}시간 · ${envLbl}</div>
+        <h3 class="course-title">${chosen.map(s => s.n).join(' → ')}</h3>
+        <p class="result-sub">${fmtKoTime(kState.start)} 시작, ${fmtKoTime(cur)}쯤 마무리하는 코스입니다. ${kState.age==='toddler'?'낮잠·수유 휴식을 넣었습니다. ':''}장소마다 주차·영업시간·유모차 동선 확인이 필요합니다.</p>
+      </div>
+      <div class="timeline">${steps.join('')}</div>
+    `;
+  }
+  renderKids();
+
+  // ---------------- 7. 전국 여행 ----------------
+  const TRIPS = {
+    family: {
+      1: { title:'부여 백제문화·궁남지 힐링 당일', stops:[['오전','백제문화단지','가족 모두가 걷기 좋은 평지형 역사 테마파크'],['점심','부여 연잎밥·시장 거리','자극적이지 않은 로컬 식사로 쉬어가기'],['오후','궁남지·국립부여박물관','연못 산책 후 실내 전시로 편안하게 마무리']], budget:'1인 약 4~7만 원 (식비·입장료 기준)' },
+      2: { title:'경주 황리단길·보문단지 1박 2일', stops:[['1일 오전','국립경주박물관','어린이박물관과 넓은 잔디밭'],['1일 오후','황리단길·첨성대·동궁과 월지','산책 동선이 짧고 야경이 아름다워요'],['2일 오전','보문호 산책·경주엑스포대공원','여유로운 호수 산책 후 귀가']], budget:'1인 약 12~19만 원 (숙박 포함 대략)' },
+      3: { title:'강릉·평창 바다+숲 2박 3일', stops:[['1일차','강릉 아르떼뮤지엄·경포호','실내 미디어아트와 평지 산책'],['2일차','안목해변 커피거리·주문진 시장','동해 바다 풍경과 해산물 식사'],['3일차','대관령 양떼목장 또는 삼양라운드힐','탁 트인 초원 풍경으로 마무리']], budget:'1인 약 22~34만 원 (숙박·교통 별도 차이)' }
+    },
+    nature: {
+      1: { title:'태안 천리포수목원·꽃지해변 당일', stops:[['오전','천리포수목원','바다와 숲이 맞닿은 조용한 산책로'],['점심','안면도 항구 해물칼국수','바다 앞 따뜻한 한 끼'],['오후','꽃지해변 할미할아비바위','낙조 명소에서 여유롭게 마무리']], budget:'1인 약 4~8만 원' },
+      2: { title:'여수 밤바다·향일암 1박 2일', stops:[['1일차','오동도·여수해상케이블카','남해 바다 전망과 섬 산책'],['저녁','이순신광장·낭만포차 거리','바다 야경 산책'],['2일차','향일암·아르떼뮤지엄 여수','탁 트인 해안 절경과 실내 전시']], budget:'1인 약 14~22만 원' },
+      3: { title:'남해·거제 한려해상 2박 3일', stops:[['1일차','남해 독일마을·다랭이마을','언덕과 바다를 함께 보는 드라이브'],['2일차','거제 파노라마 케이블카·바람의 언덕','탁 트인 다도해 조망'],['3일차','외도 보타니아 또는 매미성','바다 산책 후 귀가']], budget:'1인 약 24~36만 원' }
+    },
+    city: {
+      1: { title:'전주 한옥마을·남부시장 당일', stops:[['오전','전주 한옥마을·경기전','고택과 돌담길 산책'],['점심','콩나물국밥·한옥마을 카페','부담 없는 로컬 미식'],['오후','남부시장 청년몰·전주난장','레트로 감성 구경으로 마무리']], budget:'1인 약 4~7만 원' },
+      2: { title:'부산 광안리·영도 카페 1박 2일', stops:[['1일차','영도 흰여울문화마을·태종대','바다 절벽 골목과 대형 카페'],['저녁','광안리 해변·밀락더마켓','광안대교 야경과 미식'],['2일차','해운대 블루라인파크·전포카페거리','해변열차 후 도심 카페 투어']], budget:'1인 약 15~24만 원' },
+      3: { title:'서울 고궁·성수·한강 2박 3일', stops:[['1일차','경복궁·북촌·익선동','전통과 레트로가 어우러진 골목'],['2일차','국립중앙박물관·성수동 팝업','실내 전시와 트렌디한 미식'],['3일차','더현대 서울·여의도 한강공원','실내 정원과 강변 휴식']], budget:'1인 약 24~38만 원' }
+    }
+  };
+  let tState = { from:'대전', days:2, theme:'family' };
+  bindChips('#t-from-chips', v => { tState.from = v; renderTravel(); });
+  bindChips('#t-days-chips', v => { tState.days = Number(v); renderTravel(); });
+  bindChips('#t-theme-chips', v => { tState.theme = v; renderTravel(); });
+
+  function renderTravel() {
+    const plan = TRIPS[tState.theme][tState.days];
+    const themeLbl = tState.theme === 'family' ? '가족·힐링' : (tState.theme === 'nature' ? '바다·자연' : '도시·미식');
+    const daysLbl = tState.days === 1 ? '당일' : (tState.days === 2 ? '1박 2일' : '2박 3일');
+    const rows = plan.stops.map(([when, place, desc]) => `
+      <div class="stop">
+        <div class="stop-time" style="font-size:12px;">${when}</div>
+        <div class="stop-dot-col"><span class="stop-dot"></span></div>
+        <div class="stop-card">
+          <h4>${place}</h4>
+          <p>${desc}</p>
+          <div class="stop-actions">${mapLinks(place)}</div>
+          <div class="tag-row"><span class="tag warn">영업일·예약 확인 필요</span></div>
+        </div>
+      </div>
+    `).join('');
+    $('#t-result').innerHTML = `
+      <div>
+        <div class="result-kicker">${tState.from} 출발 · ${daysLbl} · ${themeLbl}</div>
+        <h3 class="course-title">${plan.title}</h3>
+        <p class="result-sub">예상 예산: <strong>${plan.budget}</strong> · 실제 이동 시간·KTX/버스·숙박비는 날짜별로 달라집니다.</p>
+      </div>
+      <div class="timeline">${rows}</div>
+    `;
+  }
+  renderTravel();
+})();
+</script>
+</body>
+</html>
