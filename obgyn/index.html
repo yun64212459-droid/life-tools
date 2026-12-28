@@ -1,0 +1,971 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>분만병원·산후조리원 3초 찾기 | 전국 분만 가능 병원 420곳·산후조리원 472곳</title>
+<meta name="description" content="시·도 → 시·군·구만 고르면 전국 분만 가능 병원 420곳, 모자의료센터 22곳, 공공산후조리원 31곳, 민간 산후조리원 472곳이 바로 나오는 무료 찾기 도구. 출산예정일을 넣으면 조리원 예약 골든타임 D-day도 계산해 줍니다.">
+<meta name="theme-color" content="#F6F7F9">
+<style>
+  :root {
+    --ground: #F6F7F9;
+    --card: #FFFFFF;
+    --fill: #EEF0F3;
+    --text: #111214;
+    --quiet: #5F6570;
+    --faint: #8E94A0;
+    --line: #E3E6EA;
+    --key: #111214;
+    --on-key: #FFFFFF;
+    --ok: #137A4B;
+    --ok-bg: #E7F5EE;
+    --warn: #A35B00;
+    --warn-bg: #FEF3DF;
+    --danger: #B42318;
+    --danger-bg: #FEECEB;
+    --blue: #1D5BBF;
+    --blue-bg: #E8F0FE;
+    --purple: #6B3FA0;
+    --purple-bg: #EFE8FA;
+    --radius-lg: 20px;
+    --radius-sm: 12px;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --ground: #101114;
+      --card: #1B1D22;
+      --fill: rgb(255 255 255 / .08);
+      --text: #F4F5F7;
+      --quiet: #B6BAC4;
+      --faint: #7E8490;
+      --line: rgb(255 255 255 / .1);
+      --key: #F4F5F7;
+      --on-key: #111214;
+      --ok: #5BD496;
+      --ok-bg: rgb(91 212 150 / .14);
+      --warn: #FFB84D;
+      --warn-bg: rgb(255 184 77 / .14);
+      --danger: #FF7B72;
+      --danger-bg: rgb(255 123 114 / .15);
+      --blue: #8AB4FF;
+      --blue-bg: rgb(138 180 255 / .15);
+      --purple: #C3A6FF;
+      --purple-bg: rgb(195 166 255 / .15);
+    }
+  }
+  * { box-sizing: border-box; }
+  html { scroll-behavior: smooth; }
+  body {
+    margin: 0;
+    background: var(--ground);
+    color: var(--text);
+    font-family: Pretendard, -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Noto Sans KR", system-ui, sans-serif;
+    font-variant-numeric: tabular-nums;
+    word-break: keep-all;
+    overflow-wrap: break-word;
+    -webkit-tap-highlight-color: transparent;
+  }
+  a { color: inherit; }
+  .wrap {
+    max-width: 760px;
+    margin: 0 auto;
+    padding: 16px 16px 40px;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+  }
+  .header { display: flex; flex-direction: column; gap: 6px; padding: 4px 2px 0; }
+  .brand {
+    display: inline-flex; align-items: center; gap: 6px; align-self: flex-start;
+    font-size: 12px; font-weight: 700; color: var(--danger); background: var(--danger-bg);
+    border-radius: 999px; padding: 5px 11px;
+  }
+  .header h1 {
+    margin: 0; font-size: 26px; font-weight: 800; letter-spacing: -0.03em; line-height: 1.22;
+  }
+  .header h1 em { font-style: normal; color: var(--danger); }
+  .header p { margin: 0; font-size: 14px; color: var(--quiet); line-height: 1.55; }
+  .header p b { color: var(--text); }
+
+  .notice {
+    border-radius: var(--radius-sm);
+    padding: 11px 13px;
+    font-size: 12.5px;
+    line-height: 1.5;
+    color: var(--quiet);
+    background: var(--fill);
+  }
+  .notice strong { color: var(--text); }
+  .notice-warn { background: var(--warn-bg); color: var(--warn); }
+  .notice-warn strong { color: inherit; }
+  .notice-shortage { background: var(--danger-bg); color: var(--danger); font-size: 13px; }
+  .notice-shortage strong { color: inherit; }
+
+  .filter {
+    background: var(--card);
+    border-radius: var(--radius-lg);
+    padding: 14px;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    box-shadow: 0 1px 0 var(--line);
+  }
+  .selects { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+  .field { display: flex; flex-direction: column; gap: 4px; min-width: 0; }
+  .field span { font-size: 11.5px; font-weight: 700; color: var(--quiet); padding-left: 2px; }
+  select, .search-input {
+    appearance: none; -webkit-appearance: none;
+    width: 100%; min-height: 48px;
+    border: none; border-radius: var(--radius-sm);
+    background: var(--fill); color: var(--text);
+    font: inherit; font-size: 16px; font-weight: 700;
+    padding: 0 12px;
+  }
+  select {
+    background-image: linear-gradient(45deg, transparent 50%, var(--quiet) 50%), linear-gradient(135deg, var(--quiet) 50%, transparent 50%);
+    background-position: calc(100% - 17px) 21px, calc(100% - 12px) 21px;
+    background-size: 5px 5px, 5px 5px;
+    background-repeat: no-repeat;
+    padding-right: 30px;
+  }
+  select:disabled { opacity: .5; }
+  .search-input { font-size: 15px; font-weight: 600; }
+  .search-input::placeholder { color: var(--faint); font-weight: 500; }
+  select:focus, .search-input:focus { outline: 2px solid var(--key); outline-offset: -2px; }
+  .resultline {
+    display: flex; align-items: center; justify-content: space-between; gap: 8px;
+    font-size: 13px; color: var(--quiet); line-height: 1.4; min-height: 20px;
+    padding: 0 2px;
+  }
+  .resultline b { color: var(--text); }
+  .linkbtn {
+    appearance: none; border: none; background: none; padding: 4px 2px;
+    font: inherit; font-size: 12.5px; font-weight: 700; color: var(--blue); cursor: pointer;
+    white-space: nowrap;
+  }
+
+  .tabs {
+    position: sticky; top: 0; z-index: 20;
+    display: flex; gap: 6px; overflow-x: auto; scrollbar-width: none;
+    padding: 8px 2px;
+    margin: 0 -2px;
+    background: linear-gradient(var(--ground) 78%, transparent);
+  }
+  .tabs::-webkit-scrollbar { display: none; }
+  .tab {
+    appearance: none; border: none; cursor: pointer;
+    flex: 0 0 auto;
+    display: inline-flex; align-items: center; gap: 5px;
+    min-height: 40px; padding: 0 13px;
+    border-radius: 999px;
+    background: var(--card); color: var(--quiet);
+    font: inherit; font-size: 13.5px; font-weight: 700;
+    box-shadow: 0 1px 0 var(--line);
+    transition: background 120ms ease-out, color 120ms ease-out;
+  }
+  .tab .cnt { font-size: 12px; font-weight: 700; opacity: .75; }
+  .tab[aria-selected="true"] { background: var(--key); color: var(--on-key); box-shadow: none; }
+
+  .list { display: flex; flex-direction: column; gap: 10px; }
+  .list-head { font-size: 13px; color: var(--quiet); padding: 2px 2px 0; line-height: 1.45; }
+  .list-head b { color: var(--text); }
+  .card {
+    background: var(--card);
+    border-radius: var(--radius-lg);
+    padding: 15px 15px 13px;
+    display: flex; flex-direction: column; gap: 8px;
+    box-shadow: 0 1px 0 var(--line);
+  }
+  .item-name { font-size: 16.5px; font-weight: 800; letter-spacing: -0.02em; line-height: 1.3; }
+  .badges { display: flex; flex-wrap: wrap; gap: 5px; }
+  .badge {
+    display: inline-flex; align-items: center;
+    font-size: 11.5px; font-weight: 700; line-height: 1;
+    padding: 5px 8px; border-radius: 999px;
+    background: var(--fill); color: var(--quiet);
+    white-space: nowrap;
+  }
+  .badge.k-super { background: var(--danger-bg); color: var(--danger); }
+  .badge.k-general { background: var(--warn-bg); color: var(--warn); }
+  .badge.k-hospital { background: var(--ok-bg); color: var(--ok); }
+  .badge.k-clinic { background: var(--blue-bg); color: var(--blue); }
+  .badge.k-midwife { background: var(--purple-bg); color: var(--purple); }
+  .badge.b-night { background: var(--ok-bg); color: var(--ok); }
+  .badge.b-quiet { color: var(--faint); }
+  .badge.b-accent { background: var(--danger-bg); color: var(--danger); }
+  .addr { margin: 0; font-size: 13px; color: var(--quiet); line-height: 1.5; }
+  .addr .dist { color: var(--text); font-weight: 700; }
+  .price { margin: 0; font-size: 14px; color: var(--text); font-weight: 700; line-height: 1.45; }
+  .price small { font-size: 12px; font-weight: 500; color: var(--quiet); margin-left: 2px; }
+  .desc { margin: 0; font-size: 12.5px; color: var(--quiet); line-height: 1.55; }
+  .desc b { color: var(--text); }
+  .actions { display: flex; gap: 6px; flex-wrap: wrap; margin-top: 1px; }
+  .act {
+    appearance: none; text-decoration: none; cursor: pointer;
+    display: inline-flex; align-items: center; justify-content: center; gap: 4px;
+    min-height: 40px; padding: 0 12px; flex: 1 1 auto;
+    border-radius: var(--radius-sm);
+    background: var(--fill); color: var(--text);
+    font: inherit; font-size: 13.5px; font-weight: 700;
+    transition: transform 120ms ease-out;
+  }
+  .act:active { transform: scale(.97); }
+  .act-call { background: var(--key); color: var(--on-key); flex: 1.3 1 96px; }
+  .act.disabled { opacity: .45; pointer-events: none; }
+
+  .quick { display: flex; flex-direction: column; gap: 10px; }
+  .quick h3 { margin: 0; font-size: 15px; font-weight: 800; }
+  .quick p { margin: 0; font-size: 13px; color: var(--quiet); line-height: 1.5; }
+  .chips { display: grid; grid-template-columns: repeat(auto-fill, minmax(96px, 1fr)); gap: 6px; }
+  .chip {
+    appearance: none; border: none; cursor: pointer;
+    display: flex; flex-direction: column; align-items: flex-start; gap: 2px;
+    padding: 10px 11px; border-radius: var(--radius-sm);
+    background: var(--fill); color: var(--text);
+    font: inherit; font-size: 14px; font-weight: 700; text-align: left;
+  }
+  .chip small { font-size: 11px; font-weight: 600; color: var(--quiet); }
+  .chip:active { transform: scale(.97); }
+  .empty {
+    background: var(--card); border-radius: var(--radius-lg); padding: 18px;
+    display: flex; flex-direction: column; gap: 8px;
+    font-size: 13.5px; color: var(--quiet); line-height: 1.55;
+  }
+  .empty strong { color: var(--text); font-size: 15px; }
+
+  .more {
+    margin-top: 8px;
+    background: var(--card); border-radius: var(--radius-lg);
+    padding: 0;
+    box-shadow: 0 1px 0 var(--line);
+    overflow: hidden;
+  }
+  .more > summary {
+    list-style: none; cursor: pointer;
+    padding: 17px 16px;
+    font-size: 15px; font-weight: 800; letter-spacing: -0.01em;
+    display: flex; align-items: center; justify-content: space-between; gap: 10px;
+  }
+  .more > summary::-webkit-details-marker { display: none; }
+  .more > summary::after { content: "＋"; color: var(--quiet); font-weight: 700; }
+  .more[open] > summary::after { content: "－"; }
+  .more-body { padding: 0 16px 18px; display: flex; flex-direction: column; gap: 14px; }
+  .more h3 { margin: 0 0 6px; font-size: 14px; font-weight: 800; }
+  .more p, .more li { font-size: 13px; color: var(--quiet); line-height: 1.6; }
+  .more p { margin: 0; }
+  .more ul, .more ol { margin: 0; padding-left: 18px; display: flex; flex-direction: column; gap: 4px; }
+  .more b { color: var(--text); }
+  .refund { width: 100%; border-collapse: collapse; font-size: 12.5px; }
+  .refund th, .refund td { padding: 7px 6px; border-bottom: 1px solid var(--line); text-align: left; vertical-align: top; }
+  .refund th { color: var(--quiet); font-weight: 700; white-space: nowrap; }
+  .refund td { color: var(--text); font-weight: 600; }
+  .blogslot {
+    display: block; padding: 14px; border-radius: var(--radius-sm);
+    background: var(--fill); font-size: 13px; color: var(--quiet); line-height: 1.55; text-decoration: none;
+  }
+  .blogslot b { display: block; color: var(--text); font-size: 14px; margin-bottom: 2px; }
+  .src-list { display: flex; flex-direction: column; gap: 4px; }
+  .src-list a { font-size: 12px; color: var(--blue); word-break: break-all; }
+
+  .footerNote { margin: 6px 2px 0; font-size: 11.5px; color: var(--faint); line-height: 1.6; }
+
+  /* D-day tab */
+  .dday-form { display: flex; flex-direction: column; gap: 10px; }
+  .dday-row { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+  .dday-input {
+    appearance: none; -webkit-appearance: none;
+    flex: 1 1 170px; min-height: 48px; padding: 0 12px;
+    border: none; border-radius: var(--radius-sm);
+    background: var(--fill); color: var(--text);
+    font: inherit; font-size: 16px; font-weight: 700;
+  }
+  .dday-input:focus { outline: 2px solid var(--key); outline-offset: -2px; }
+  .btn {
+    appearance: none; border: none; cursor: pointer;
+    min-height: 48px; padding: 0 14px; border-radius: var(--radius-sm);
+    background: var(--fill); color: var(--text);
+    font: inherit; font-size: 14px; font-weight: 700;
+  }
+  .btn-key { background: var(--key); color: var(--on-key); }
+  .btn:active { transform: scale(.97); }
+  .dday-summary { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+  .dday-stat { background: var(--fill); border-radius: var(--radius-sm); padding: 12px 10px; min-width: 0; }
+  .dday-stat span { display: block; font-size: 11.5px; color: var(--quiet); }
+  .dday-stat b { display: block; font-size: 19px; font-weight: 800; letter-spacing: -0.02em; line-height: 1.25; margin-top: 2px; }
+  .ms {
+    border-radius: var(--radius-sm);
+    background: var(--fill);
+    overflow: hidden;
+  }
+  .ms > summary {
+    list-style: none; cursor: pointer; padding: 12px 13px;
+    display: flex; align-items: center; gap: 8px; flex-wrap: wrap;
+  }
+  .ms > summary::-webkit-details-marker { display: none; }
+  .ms-weeks { font-size: 14px; font-weight: 800; }
+  .ms-label { font-size: 13px; color: var(--quiet); font-weight: 600; }
+  .ms-date { margin-left: auto; font-size: 12px; color: var(--quiet); font-weight: 700; white-space: nowrap; }
+  .ms[data-status="now"] { background: var(--ok-bg); }
+  .ms[data-status="now"] .ms-date, .ms[data-status="now"] .ms-weeks { color: var(--ok); }
+  .ms[data-status="past"] { opacity: .68; }
+  .ms-body { padding: 0 13px 13px; display: flex; flex-direction: column; gap: 8px; font-size: 13px; color: var(--quiet); line-height: 1.55; }
+  .ms-body b { color: var(--text); }
+  .ms-body ul { margin: 0; padding-left: 16px; display: flex; flex-direction: column; gap: 2px; }
+  .ms-tip { background: var(--card); border-radius: 10px; padding: 9px 11px; font-size: 12.5px; }
+
+  @media (max-width: 360px) {
+    .header h1 { font-size: 23px; }
+    .dday-summary { grid-template-columns: 1fr; }
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="header">
+    <span class="brand">🤰 무료 생활 도구</span>
+    <h1>분만병원·산후조리원 <em>3초 찾기</em></h1>
+    <p>시·도 → 시·군·구만 고르면 전국 분만 가능 병원 <b>420곳</b>과 산후조리원 <b>472곳</b>이 바로 나와요. 로그인 없이 무료, 입력한 내용은 내 휴대폰에만 저장됩니다.</p>
+  </header>
+
+  <div class="notice notice-warn" id="topNotice" role="note">
+    <strong>꼭 확인하세요!</strong> 휴·폐업, 분만 업무 중단, 이전, 요금·감면·예약 일정 변동이 있을 수 있어요. 방문·진료·계약 전에 해당 기관에 <strong>전화로 한 번 더</strong> 확인하세요.
+  </div>
+
+  <section class="filter" aria-label="지역 선택과 검색">
+    <div class="selects">
+      <label class="field">
+        <span>① 시·도</span>
+        <select id="sido" aria-label="시·도 선택"></select>
+      </label>
+      <label class="field">
+        <span>② 시·군·구</span>
+        <select id="sg" aria-label="시·군·구 선택" disabled></select>
+      </label>
+    </div>
+    <input class="search-input" id="q" type="search" placeholder="동네·병원·조리원 이름 검색 (예: 강남구, 여성병원)" autocomplete="off" aria-label="검색">
+    <div class="resultline"><span id="resultLine"></span><button type="button" class="linkbtn" id="resetBtn" hidden>지역 초기화</button></div>
+  </section>
+
+  <div class="notice notice-shortage" id="shortageBanner" hidden></div>
+
+  <nav class="tabs" role="tablist" aria-label="찾기 종류">
+    <button type="button" class="tab" role="tab" data-tab="hosp" aria-selected="true">🏥 분만병원 <span class="cnt" id="cnt-hosp"></span></button>
+    <button type="button" class="tab" role="tab" data-tab="mficu" aria-selected="false">🚑 모자의료센터 <span class="cnt" id="cnt-mficu"></span></button>
+    <button type="button" class="tab" role="tab" data-tab="public" aria-selected="false">🏠 공공 산후조리원 <span class="cnt" id="cnt-public"></span></button>
+    <button type="button" class="tab" role="tab" data-tab="private" aria-selected="false">🛏 민간 산후조리원 <span class="cnt" id="cnt-private"></span></button>
+    <button type="button" class="tab" role="tab" data-tab="dday" aria-selected="false">📅 예약 골든타임</button>
+  </nav>
+
+  <main class="list" id="list" aria-live="polite"></main>
+
+  <details class="more" id="reading">
+    <summary>[읽을거리] 통계·제도·약관 더 알아보기</summary>
+    <div class="more-body">
+      <div>
+        <h3>핵심 통계 3줄</h3>
+        <ul>
+          <li><b>분만 가능 의료기관 420곳</b>(조산원 13곳 포함) 중 <b>야간분만 350곳</b> — 건강보험심사평가원, 2025.1~2026.4 진료 청구내역 기준.</li>
+          <li>분만 진료를 하는 기관은 2015년 620곳 → 2025년 <b>436곳</b>으로 10년 새 <b>29.7%</b> 줄었어요. 산부인과 10곳 중 8~9곳은 분만을 하지 않습니다.</li>
+          <li>산후조리원 2주(14일) 일반실 평균은 <b>372만 원</b>, 특실 평균은 543만 원(서울 특실 810만 원) — 보건복지부 2025.12.31 기준.</li>
+        </ul>
+      </div>
+      <div>
+        <h3>병원 고르는 5가지 체크</h3>
+        <ol>
+          <li><b>정말 분만하는 병원인가</b> — 산부인과 간판만으로는 알 수 없어요. 이 목록(심평원 분만가능 목록)과 전화로 확인.</li>
+          <li><b>24시간·야간 분만, 전문의 당직</b> — 야간·휴일 분만 공백이 없는지.</li>
+          <li><b>무통분만(마취통증의학과 상주) 가능 시간대</b> — 주말·야간에도 가능한지.</li>
+          <li><b>NICU(신생아 집중치료실)·고위험 전원 체계</b> — 조산·다태아라면 모자의료센터 22곳 확인.</li>
+          <li><b>집에서 상급종합병원·권역센터까지 거리</b>와 분만 비급여 항목(특실·무통·제왕 수술 등).</li>
+        </ol>
+      </div>
+      <div>
+        <h3>산후조리원 환불 기준 요약 (소비자분쟁해결기준·표준약관)</h3>
+        <table class="refund">
+          <tbody>
+            <tr><th>입소 31일 전 이전<br>또는 계약 후 24시간 내</th><td>계약금 전액 환불</td></tr>
+            <tr><th>입소 21~30일 전</th><td>계약금의 60% 환불</td></tr>
+            <tr><th>입소 10~20일 전</th><td>계약금의 30% 환불</td></tr>
+            <tr><th>입소 9일 전부터</th><td>환불 없음</td></tr>
+            <tr><th>입소 후 (내 사정)</th><td>총 이용금액 − (이용기간 요금 + 총 이용금액의 10%) 환급</td></tr>
+            <tr><th>사업자 귀책</th><td>잔액 환급 + 총 이용금액의 10% 배상</td></tr>
+          </tbody>
+        </table>
+        <p style="margin-top:6px">계약금은 총 이용금액의 <b>10% 이하</b>가 원칙이고, 10%를 넘는 초과분은 전액 환불돼요. 산모·아기 입원치료 등으로 퇴실하면 입소 후에도 위약금 10%를 떼지 않습니다.</p>
+      </div>
+      <div>
+        <h3>돈이 되는 지원 3가지</h3>
+        <ul>
+          <li><b>국민행복카드 임신·출산 진료비</b>: 단태아 100만 원·다태아 140만 원 + 분만취약지 거주 시 <b>+20만 원</b> (신청 당시 주민등록지·연속 30일 이상). 산후조리원비에는 쓸 수 없어요.</li>
+          <li><b>첫만남이용권</b>: 첫째 200만 원·둘째 이상 300만 원 — <b>산후조리원 결제 가능</b>(퇴소·잔금 결제 때). 출생일부터 2년 안에 사용.</li>
+          <li><b>고위험 임산부 의료비</b>: 19대 고위험 질환 입원치료비 최대 300만 원(소득 기준 없음), 분만일부터 6개월 안에 보건소 신청.</li>
+        </ul>
+      </div>
+      <!-- BLOG_POST_URL: 해설 글 발행 후 이 자리에 링크를 넣고 아래 a 태그를 활성화하세요 -->
+      <span class="blogslot" id="blogSlot">
+        <b>📝 이 내용을 글로 자세히 정리한 해설</b>
+        통계·제도·약관 원문과 함께 블로그에 정리해 두었어요. 글 링크는 발행 후 이 자리에 연결됩니다.
+      </span>
+      <div>
+        <h3>데이터 출처와 한계</h3>
+        <p id="dataNotes"></p>
+        <div class="src-list" id="srcList"></div>
+      </div>
+    </div>
+  </details>
+
+  <p class="footerNote" id="footerNote"></p>
+</div>
+
+<script>
+(function () {
+  'use strict';
+
+  var DATA = null;
+  var state = { sido: '', sg: '', q: '', tab: 'hosp' };
+  var EDD_KEY = 'obgyn_edd_v1';
+  var KIND_CLASS = { '상급종합병원': 'k-super', '종합병원': 'k-general', '병원': 'k-hospital', '의원': 'k-clinic', '조산원': 'k-midwife' };
+  var KIND_ORDER = { '상급종합병원': 0, '종합병원': 1, '병원': 2, '의원': 3, '조산원': 4 };
+
+  var $ = function (id) { return document.getElementById(id); };
+  function esc(s) {
+    return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) {
+      return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c];
+    });
+  }
+  function telHref(phone) {
+    var s = String(phone || '');
+    var m = s.match(/\d{2,4}-\d{3,4}-\d{4}/);
+    if (m) return 'tel:' + m[0];
+    m = s.match(/\d{4}-\d{4}/);
+    if (m) return 'tel:' + m[0];
+    m = s.match(/\d{7,11}/);
+    return m ? 'tel:' + m[0] : '';
+  }
+  function manwon(man) {
+    if (man == null) return '';
+    return Number(man).toLocaleString('ko-KR') + '만 원';
+  }
+  function wonToManText(won) {
+    if (won == null) return '미확인';
+    var man = won / 10000;
+    return (Math.round(man * 10) / 10).toLocaleString('ko-KR') + '만 원';
+  }
+  function kakaoUrl(q) { return 'https://map.kakao.com/link/search/' + encodeURIComponent(q); }
+  function naverUrl(q) { return 'https://map.naver.com/p/search/' + encodeURIComponent(q); }
+
+  function regionByCode(code) {
+    for (var i = 0; i < DATA.regions.length; i++) if (DATA.regions[i].code === code) return DATA.regions[i];
+    return null;
+  }
+  function regionByShort(short) {
+    for (var i = 0; i < DATA.regions.length; i++) if (DATA.regions[i].short === short) return DATA.regions[i];
+    return null;
+  }
+  function regionLabel(code) { var r = regionByCode(code); return r ? r.name : ''; }
+
+  function tokens(q) {
+    return String(q || '').toLowerCase().split(/\s+/).filter(Boolean);
+  }
+  function matchTokens(hay, tk) {
+    if (!tk.length) return true;
+    var s = hay.toLowerCase();
+    for (var i = 0; i < tk.length; i++) if (s.indexOf(tk[i]) === -1) return false;
+    return true;
+  }
+
+  // ---------- filtering
+  function filterHospitals() {
+    var tk = tokens(state.q);
+    var out = DATA.hospitals.filter(function (h) {
+      if (state.sido && h.sido !== state.sido) return false;
+      if (state.sg && h.sg !== state.sg) return false;
+      return matchTokens(h.name + ' ' + h.addr + ' ' + h.district + ' ' + h.sg + ' ' + h.kind + ' ' + regionLabel(h.sido), tk);
+    });
+    out.sort(function (a, b) {
+      var ka = KIND_ORDER[a.kind] != null ? KIND_ORDER[a.kind] : 9;
+      var kb = KIND_ORDER[b.kind] != null ? KIND_ORDER[b.kind] : 9;
+      if (ka !== kb) return ka - kb;
+      if (a.night !== b.night) return a.night ? -1 : 1;
+      return a.name.localeCompare(b.name, 'ko');
+    });
+    return out;
+  }
+  function filterMficu() {
+    var tk = tokens(state.q);
+    var out = [];
+    DATA.regions.forEach(function (r) {
+      if (state.sido && r.code !== state.sido) return;
+      r.mficu_centers.forEach(function (c) {
+        var sg = String(c.city || '').split(' ').pop();
+        if (state.sg && sg !== state.sg) return;
+        if (!matchTokens(c.name + ' ' + c.address + ' ' + c.city + ' ' + c.level, tk)) return;
+        out.push({ c: c, r: r });
+      });
+    });
+    var lv = { '중증 모자의료센터': 0, '권역 모자의료센터': 1 };
+    out.sort(function (a, b) { return (lv[a.c.level] || 9) - (lv[b.c.level] || 9); });
+    return out;
+  }
+  function filterPublic() {
+    var tk = tokens(state.q);
+    var out = [];
+    DATA.regions.forEach(function (r) {
+      if (state.sido && r.code !== state.sido) return;
+      r.public_centers.forEach(function (c) {
+        var sg = String(c.city || '').split(' ').pop();
+        if (state.sg && sg !== state.sg) return;
+        if (!matchTokens(c.name + ' ' + c.address + ' ' + c.city + ' ' + (c.discount || ''), tk)) return;
+        out.push({ c: c, r: r });
+      });
+    });
+    return out;
+  }
+  function filterPrivate() {
+    var tk = tokens(state.q);
+    var out = DATA.postpartum.filter(function (p) {
+      if (p.owner !== '민간') return false;
+      if (state.sido && p.sido !== state.sido) return false;
+      if (state.sg && p.sg !== state.sg) return false;
+      return matchTokens(p.name + ' ' + p.addr + ' ' + p.district + ' ' + p.sg, tk);
+    });
+    out.sort(function (a, b) {
+      var ga = a.general == null ? 1e9 : a.general, gb = b.general == null ? 1e9 : b.general;
+      if (ga !== gb) return ga - gb;
+      return a.name.localeCompare(b.name, 'ko');
+    });
+    return out;
+  }
+
+  // ---------- html builders
+  function mapBtns(name, addr) {
+    var q = name + ' ' + addr;
+    return '<a class="act" target="_blank" rel="noopener" href="' + kakaoUrl(q) + '">🗺 카카오맵</a>' +
+           '<a class="act" target="_blank" rel="noopener" href="' + naverUrl(q) + '">🧭 네이버지도</a>';
+  }
+  function telBtn(phone) {
+    var href = telHref(phone);
+    if (!href) return '<span class="act act-call disabled">전화번호 없음</span>';
+    return '<a class="act act-call" href="' + esc(href) + '">📞 ' + esc(phone) + '</a>';
+  }
+
+  function hospCard(h) {
+    var kindCls = KIND_CLASS[h.kind] || 'k-clinic';
+    return '<article class="card">' +
+      '<div class="item-name">' + esc(h.name) + '</div>' +
+      '<div class="badges">' +
+        '<span class="badge ' + kindCls + '">' + esc(h.kind) + '</span>' +
+        (h.night ? '<span class="badge b-night">🌙 야간분만</span>' : '<span class="badge b-quiet">야간분만 미표기</span>') +
+      '</div>' +
+      '<p class="addr"><span class="dist">' + esc(regionLabel(h.sido) + ' ' + h.district) + '</span><br>' + esc(h.addr) + '</p>' +
+      '<div class="actions">' + telBtn(h.tel) + mapBtns(h.name, h.addr) + '</div>' +
+    '</article>';
+  }
+  function mficuCard(x) {
+    var c = x.c, r = x.r;
+    var cls = c.level.indexOf('중증') === 0 ? 'b-accent' : 'k-clinic';
+    return '<article class="card">' +
+      '<div class="item-name">' + esc(c.name) + '</div>' +
+      '<div class="badges">' +
+        '<span class="badge ' + cls + '">' + esc(c.level) + '</span>' +
+        '<span class="badge">' + esc(r.short) + '</span>' +
+      '</div>' +
+      '<p class="addr"><span class="dist">' + esc(c.city || '') + '</span><br>' + esc(c.address || '') + '</p>' +
+      '<p class="desc">24시간 고위험 분만·신생아 집중치료(NICU) 거점. 방문·전원 전에 24시간 분만·NICU 병상 여부를 전화로 확인하세요.</p>' +
+      '<div class="actions">' + telBtn(c.phone) + mapBtns(c.name, c.address || c.city || '') + '</div>' +
+    '</article>';
+  }
+  function publicCard(x) {
+    var c = x.c, r = x.r;
+    var lines = [];
+    if (c.fee_2w_krw != null) lines.push('<p class="price">2주(13박 14일) ' + esc(wonToManText(c.fee_2w_krw)) + '<small>기본 이용료</small></p>');
+    if (c.discount) lines.push('<p class="desc"><b>감면</b> ' + esc(c.discount) + '</p>');
+    if (c.note) lines.push('<p class="desc">' + esc(c.note) + '</p>');
+    var acts = telBtn(c.phone) + mapBtns(c.name, c.address || '');
+    if (c.booking_url) acts += '<a class="act" target="_blank" rel="noopener" href="' + esc(c.booking_url) + '">🔗 예약 페이지</a>';
+    return '<article class="card">' +
+      '<div class="item-name">' + esc(c.name) + '</div>' +
+      '<div class="badges"><span class="badge k-hospital">공공</span><span class="badge">' + esc(r.short) + '</span></div>' +
+      '<p class="addr"><span class="dist">' + esc(c.city || '') + '</span><br>' + esc(c.address || '') + '</p>' +
+      lines.join('') +
+      '<div class="actions">' + acts + '</div>' +
+    '</article>';
+  }
+  function privateCard(p) {
+    var price;
+    if (p.general == null && p.suite == null) price = '<p class="price">2주 요금 미공개<small>시설 문의</small></p>';
+    else price = '<p class="price">일반실 ' + (p.general != null ? esc(manwon(p.general)) : '미공개') +
+      ' · 특실 ' + (p.suite != null ? esc(manwon(p.suite)) : '미공개') + '<small>2주(14일) 기준</small></p>';
+    return '<article class="card">' +
+      '<div class="item-name">' + esc(p.name) + '</div>' +
+      '<div class="badges"><span class="badge">민간</span>' + (p.sg !== p.district ? '<span class="badge">' + esc(p.district) + '</span>' : '') + '</div>' +
+      price +
+      '<p class="addr"><span class="dist">' + esc(regionLabel(p.sido) + ' ' + p.district) + '</span><br>' + esc(p.addr) + '</p>' +
+      '<div class="actions">' + telBtn(p.tel) + mapBtns(p.name, p.addr) + '</div>' +
+    '</article>';
+  }
+
+  function chipsHtml() {
+    var h = '<div class="chips">';
+    DATA.regions.forEach(function (r) {
+      var n = DATA.hospitals.filter(function (x) { return x.sido === r.code; }).length;
+      h += '<button type="button" class="chip" data-sido="' + r.code + '">' + esc(r.short) + '<small>분만병원 ' + n + '곳</small></button>';
+    });
+    return h + '</div>';
+  }
+  function emptyWithChips(title, msg) {
+    return '<div class="empty"><strong>' + esc(title) + '</strong><span>' + esc(msg) + '</span>' + chipsHtml() + '</div>';
+  }
+  function noHospitalHint() {
+    var r = regionByCode(state.sido);
+    if (!r) return '';
+    var others = r.sigungu.filter(function (s) { return s.hospitals > 0 && s.label !== state.sg; });
+    var chips = '<div class="chips">' + others.map(function (s) {
+      return '<button type="button" class="chip" data-sg="' + esc(s.label) + '">' + esc(s.label) + '<small>' + s.hospitals + '곳' + (s.shortage ? ' · 취약지' : '') + '</small></button>';
+    }).join('') + '</div>';
+    return '<div class="empty"><strong>선택한 지역에는 분만 가능 병원이 없어요</strong>' +
+      '<span>해당 시·군·구에서 분만할 수 있는 병원이 심평원 목록에 없습니다. 같은 시·도의 다른 지역을 골라 보거나 119·응급의료포털(e-gen)에서 분만실 수용 상황을 확인하세요.</span>' +
+      (state.sido ? chips : '') + '</div>';
+  }
+
+  // ---------- render
+  function renderFilter() {
+    var selSido = $('sido');
+    selSido.innerHTML = '<option value="">시·도 선택</option>' + DATA.regions.map(function (r) {
+      return '<option value="' + r.code + '">' + esc(r.name) + '</option>';
+    }).join('');
+    selSido.value = state.sido;
+
+    var selSg = $('sg');
+    var r = regionByCode(state.sido);
+    if (r) {
+      selSg.disabled = false;
+      selSg.innerHTML = '<option value="">시·군·구 전체</option>' + r.sigungu.map(function (s) {
+        return '<option value="' + esc(s.label) + '">' + esc(s.label) + (s.shortage ? ' (분만취약지)' : '') + '</option>';
+      }).join('');
+      selSg.value = state.sg;
+    } else {
+      selSg.disabled = true;
+      selSg.innerHTML = '<option value="">시·도 먼저 선택</option>';
+    }
+    $('resetBtn').hidden = !(state.sido || state.sg || state.q);
+  }
+
+  function renderSummary() {
+    var el = $('resultLine');
+    var r = regionByCode(state.sido);
+    var where = r ? (r.name + (state.sg ? ' ' + state.sg : '')) : (state.q ? '전국 검색' : '');
+    var nh = filterHospitals().length;
+    var np = filterPrivate().length + filterPublic().length;
+    if (where) el.innerHTML = '<b>' + esc(where) + '</b>' + (state.q ? ' · ‘' + esc(state.q) + '’ 검색' : '') + ' · 분만병원 <b>' + nh + '곳</b> · 산후조리원 <b>' + np + '곳</b>';
+    else el.innerHTML = '시·도를 고르면 우리 동네 병원이 바로 떠요';
+  }
+
+  function renderShortage() {
+    var el = $('shortageBanner');
+    var r = regionByCode(state.sido);
+    if (!r) { el.hidden = true; el.innerHTML = ''; return; }
+    var hit = state.sg ? r.shortage_areas.indexOf(state.sg) !== -1 : false;
+    if (hit) {
+      el.hidden = false;
+      el.innerHTML = '🚨 <strong>분만취약지 지역입니다.</strong> 신청 당시 이 지역에 주민등록 + 연속 30일 이상 거주라면 국민행복카드 임신·출산 진료비 <strong>20만 원 추가 지원</strong> 대상이에요(분만취약지에서 낳아야 주는 것이 아님). 다만 이 지역에는 분만 가능 병원이 없을 수 있어 인근 지역 병원을 함께 확인하세요.';
+    } else if (!state.sg && r.shortage_areas.length) {
+      el.hidden = false;
+      el.innerHTML = '🚨 이 시·도에는 <strong>분만취약지 ' + r.shortage_areas.length + '곳</strong>(' + esc(r.shortage_areas.join(', ')) + ')이 있어요. 신청 당시 그 지역 주민등록(연속 30일 이상)이면 국민행복카드 <strong>20만 원 추가 지원</strong> 대상입니다.';
+    } else {
+      el.hidden = true; el.innerHTML = '';
+    }
+  }
+
+  function renderCounts() {
+    var nh = filterHospitals().length;
+    var nm = filterMficu().length;
+    var npub = filterPublic().length;
+    var npri = filterPrivate().length;
+    $('cnt-hosp').textContent = nh;
+    $('cnt-mficu').textContent = nm;
+    $('cnt-public').textContent = npub;
+    $('cnt-private').textContent = npri;
+  }
+
+  function renderTabs() {
+    var tabs = document.querySelectorAll('.tab');
+    for (var i = 0; i < tabs.length; i++) {
+      tabs[i].setAttribute('aria-selected', tabs[i].getAttribute('data-tab') === state.tab ? 'true' : 'false');
+    }
+  }
+
+  function renderList() {
+    var el = $('list');
+    var r = regionByCode(state.sido);
+    var html = '';
+
+    if (state.tab === 'dday') { renderDday(el); return; }
+
+    // 전국 상태에서 검색어도 없을 때 → 빠른 선택 안내
+    if (!state.sido && !state.q) {
+      var intro = {
+        hosp: ['전국 분만 가능 병원 420곳', '시·도를 누르면 그 지역 분만 가능 병원만 모아 보여드려요. 야간분만 가능 여부와 전화·지도 버튼까지 한 장에.'],
+        mficu: ['중증·권역 모자의료센터 22곳', '고위험 산모·신생아를 24시간 돌보는 거점 병원이에요. 시·도를 누르면 그 지역 센터만 보여드려요.'],
+        public: ['공공산후조리원 31곳', '2주 154만~250만 원, 감면 시 18만 원까지 내려가는 곳도 있어요. 시·도를 눌러 확인하세요.'],
+        'private': ['민간 산후조리원 447곳', '보건복지부 공시 2주 요금(일반실·특실)과 전화번호를 시·도별로 보여드려요. 가격 낮은 순으로 정렬합니다.']
+      }[state.tab];
+      html = emptyWithChips(intro[0], intro[1]);
+      el.innerHTML = html;
+      bindChips();
+      return;
+    }
+
+    if (state.tab === 'hosp') {
+      var hs = filterHospitals();
+      var night = hs.filter(function (h) { return h.night; }).length;
+      if (!hs.length) {
+        html = state.sido ? noHospitalHint() : '<div class="empty"><strong>검색 결과가 없어요</strong><span>병원 이름이나 동네 이름을 짧게 바꿔 다시 검색해 보세요.</span></div>';
+      } else {
+        var capped = hs.slice(0, 120);
+        html += '<div class="list-head"><b>' + hs.length + '곳</b>의 분만 가능 병원 · 야간분만 <b>' + night + '곳</b> · 상급종합·종합병원부터 표시' +
+          (hs.length > 120 ? ' (상위 120곳만 표시)' : '') + '</div>';
+        html += capped.map(hospCard).join('');
+        html += '<p class="footerNote">야간분만 배지(🌙)는 심평원 청구내역(야간·심야·공휴 가산) 기준이라 실제 당직 상황과 다를 수 있어요. 전화로 확인하세요.</p>';
+      }
+    } else if (state.tab === 'mficu') {
+      var ms = filterMficu();
+      if (!ms.length) {
+        html = '<div class="empty"><strong>' + (r ? esc(r.name) + '에는 중증·권역 모자의료센터가 없어요' : '검색 결과가 없어요') + '</strong>' +
+          '<span>' + (r ? esc(r.note || '') + ' 고위험 산모는 인근 권역센터로 전원되어요. 응급의료포털(e-gen)에서 분만실 수용 가능 여부를 확인하세요.' : '다른 검색어로 다시 찾아보세요.') + '</span>' +
+          (r ? '<a class="act" target="_blank" rel="noopener" href="' + esc(r.search_links.egen_delivery) + '">🚑 응급의료포털 분만실 찾기</a>' : '') + '</div>';
+      } else {
+        html += '<div class="list-head"><b>' + ms.length + '곳</b> · 중증 모자의료센터는 전국 2곳(서울), 권역 20곳</div>';
+        html += ms.map(mficuCard).join('');
+        html += '<p class="footerNote">2026년 5월 보건복지부 지정 현황 기준. 지정 해제·분만 중단·이전이 있을 수 있어 방문·전원 전에 꼭 확인하세요.</p>';
+      }
+    } else if (state.tab === 'public') {
+      var ps = filterPublic();
+      if (!ps.length) {
+        html = '<div class="empty"><strong>' + (r ? esc(r.name) + '에는 공공산후조리원이 없어요' : '검색 결과가 없어요') + '</strong>' +
+          '<span>' + (r ? '부산·대구·인천·광주·대전·세종은 공공산후조리원이 0곳이에요. ‘민간 산후조리원’ 탭에서 가까운 조리원을 찾고, 지자체 산후조리비 지원도 확인하세요.' : '다른 검색어로 다시 찾아보세요.') + '</span>' +
+          (r ? '<p class="desc">' + esc(r.note || '') + '</p>' + (r.search_links.postpartum_portal ? '<a class="act" target="_blank" rel="noopener" href="' + esc(r.search_links.postpartum_portal) + '">🏠 아이사랑 산후조리원 현황</a>' : '') : '') + '</div>';
+      } else {
+        html += '<div class="list-head"><b>' + ps.length + '곳</b> · 2주(13박 14일) 기본요금, 감면은 기관 확인 필요</div>';
+        html += ps.map(publicCard).join('');
+        html += '<p class="footerNote">2026년 11~12월 공개 자료와 2025년 하반기 공시 기준. 요금·감면·예약 일정은 지자체 예산에 따라 달라질 수 있어요. 예약 전 보건소·조리원에 확인하세요.</p>';
+      }
+    } else if (state.tab === 'private') {
+      var pv = filterPrivate();
+      if (!pv.length) {
+        html = '<div class="empty"><strong>검색 결과가 없어요</strong><span>시·군·구를 ‘전체’로 바꾸거나 다른 검색어로 다시 찾아보세요.</span></div>';
+      } else {
+        var capped2 = pv.slice(0, 150);
+        html += '<div class="list-head"><b>' + pv.length + '곳</b>의 민간 산후조리원 · 일반실 2주 요금 낮은 순 (요금 미공개는 뒤로)</div>';
+        html += capped2.map(privateCard).join('');
+        if (pv.length > 150) html += '<div class="empty"><span>결과가 많아 상위 150곳만 표시했어요. 시·군·구를 골라 범위를 좁혀 보세요.</span></div>';
+        html += '<p class="footerNote">보건복지부 「전국 산후조리원 현황」 2025.12.31 기준 · 이용기간 14일 · 같은 등급 안에서 가장 높은 금액(만 원) · 휴업·폐업 제외. 실제 요금·환불 조건은 시설에 확인하세요.</p>';
+      }
+    }
+
+    el.innerHTML = html;
+    bindChips();
+  }
+
+  function bindChips() {
+    var chips = $('list').querySelectorAll('.chip');
+    for (var i = 0; i < chips.length; i++) {
+      chips[i].addEventListener('click', function () {
+        if (this.hasAttribute('data-sido')) {
+          state.sido = this.getAttribute('data-sido');
+          state.sg = '';
+        } else if (this.hasAttribute('data-sg')) {
+          state.sg = this.getAttribute('data-sg');
+        }
+        renderAll();
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+      });
+    }
+  }
+
+  function renderAll() {
+    renderFilter();
+    renderSummary();
+    renderShortage();
+    renderCounts();
+    renderTabs();
+    renderList();
+  }
+
+  // ---------- D-day calculator
+  function parseYmd(s) {
+    var m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(String(s || ''));
+    if (!m) return null;
+    return new Date(Number(m[1]), Number(m[2]) - 1, Number(m[3]), 12, 0, 0);
+  }
+  function todayNoon() {
+    var n = new Date();
+    return new Date(n.getFullYear(), n.getMonth(), n.getDate(), 12, 0, 0);
+  }
+  function addDays(d, n) { var x = new Date(d.getTime()); x.setDate(x.getDate() + n); return x; }
+  function diffDays(a, b) { return Math.round((a.getTime() - b.getTime()) / 86400000); }
+  function fmt(d) { return (d.getMonth() + 1) + '월 ' + d.getDate() + '일'; }
+
+  function weekRange(w) {
+    var s = String(w || '');
+    var m = s.match(/(\d+)\s*~\s*(\d+)\s*주/);
+    if (m) return [Number(m[1]), Number(m[2])];
+    if (s.indexOf('출산 후') === 0) return [40, 41];
+    m = s.match(/(\d+)\s*~\s*출산/);
+    if (m) return [Number(m[1]), 40];
+    return [0, 40];
+  }
+
+  function renderDday(el) {
+    var saved = '';
+    try { saved = localStorage.getItem(EDD_KEY) || ''; } catch (e) {}
+    var html = '<div class="card dday-form">' +
+      '<div class="item-name">📅 산후조리원 예약 골든타임 계산기</div>' +
+      '<p class="desc">출산예정일을 넣으면 지금 몇 주 차인지, 9구간 예약 타임라인 중 어디쯤인지 알려드려요. 입력한 날짜는 이 휴대폰에만 저장됩니다.</p>' +
+      '<div class="dday-row">' +
+        '<input class="dday-input" id="eddInput" type="date" value="' + esc(saved) + '" aria-label="출산예정일">' +
+        '<button type="button" class="btn btn-key" id="eddCalc">계산하기</button>' +
+      '</div>' +
+      '<div class="dday-row">' +
+        '<button type="button" class="btn" id="eddExample">예시 날짜 넣기 (2027-03-15)</button>' +
+        '<button type="button" class="btn" id="eddClear">지우기</button>' +
+      '</div>' +
+      '<div id="ddayOut"></div>' +
+    '</div>';
+    el.innerHTML = html;
+
+    $('eddCalc').addEventListener('click', function () { applyEdd($('eddInput').value, true); });
+    $('eddInput').addEventListener('change', function () { applyEdd($('eddInput').value, true); });
+    $('eddExample').addEventListener('click', function () { $('eddInput').value = '2027-03-15'; applyEdd('2027-03-15', true); });
+    $('eddClear').addEventListener('click', function () {
+      try { localStorage.removeItem(EDD_KEY); } catch (e) {}
+      $('eddInput').value = '';
+      $('ddayOut').innerHTML = '';
+    });
+
+    if (saved) applyEdd(saved, false);
+  }
+
+  function applyEdd(val, save) {
+    var out = $('ddayOut');
+    if (!out) return;
+    var edd = parseYmd(val);
+    if (!edd) { out.innerHTML = '<p class="desc">날짜를 골라 주세요.</p>'; return; }
+    try { if (save) localStorage.setItem(EDD_KEY, val); } catch (e) {}
+
+    var today = todayNoon();
+    var start = addDays(edd, -280); // 40주 = 280일
+    var days = diffDays(today, start);
+    var weeks = Math.floor(days / 7), dd = days % 7;
+    var toEdd = diffDays(edd, today);
+
+    var stat1, stat2, stat3;
+    if (toEdd < 0) {
+      stat1 = '출산 후 ' + (-toEdd) + '일';
+      stat2 = (days >= 0 ? Math.floor(days / 7) + '주 ' + (days % 7) + '일' : '-');
+      stat3 = 'D+' + (-toEdd);
+    } else {
+      stat1 = days >= 0 ? (weeks + '주 ' + dd + '일') : '임신 전';
+      stat2 = 'D-' + toEdd;
+      stat3 = (weeks >= 0 && weeks <= 42) ? (weeks + '주차') : '-';
+    }
+
+    var h = '<div class="dday-summary" style="margin-top:4px">' +
+      '<div class="dday-stat"><span>지금 임신 주차</span><b>' + esc(stat1) + '</b></div>' +
+      '<div class="dday-stat"><span>출산예정일까지</span><b>' + esc(stat2) + '</b></div>' +
+      '<div class="dday-stat"><span>출산예정일</span><b>' + esc(fmt(edd)) + '</b></div>' +
+      '</div>';
+
+    h += '<p class="desc" style="margin-top:10px">아래 9구간은 임신 주차 기준 타임라인이에요. 지금 시기(<b>초록색</b>)를 펼쳐 두었으니 할 일만 챙기세요. 주차는 출산예정일 40주 기준으로 계산한 참고값입니다.</p>';
+
+    var curIdx = -1;
+    DATA.milestones.forEach(function (m, i) {
+      var rg = weekRange(m.weeks);
+      var sd = addDays(edd, -(40 - rg[0]) * 7);
+      var ed = addDays(edd, -(40 - rg[1]) * 7);
+      if (curIdx === -1 && today.getTime() <= ed.getTime() + 86400000 - 1) curIdx = i;
+    });
+    if (curIdx === -1) curIdx = DATA.milestones.length - 1;
+
+    DATA.milestones.forEach(function (m, i) {
+      var rg = weekRange(m.weeks);
+      var sd = addDays(edd, -(40 - rg[0]) * 7);
+      var ed = addDays(edd, -(40 - rg[1]) * 7);
+      var status, statusText;
+      if (today.getTime() > ed.getTime()) { status = 'past'; statusText = '지남 (' + fmt(sd) + '~' + fmt(ed) + ')'; }
+      else if (today.getTime() >= sd.getTime()) { status = 'now'; statusText = '지금 이 시기 · ' + fmt(sd) + '~' + fmt(ed); }
+      else { status = 'future'; statusText = fmt(sd) + '~ · D-' + diffDays(sd, today); }
+
+      h += '<details class="ms" data-status="' + status + '"' + (status === 'now' ? ' open' : '') + '>' +
+        '<summary><span class="ms-weeks">' + esc(m.weeks) + '</span><span class="ms-label">' + esc(m.label) + '</span><span class="ms-date">' + esc(statusText) + '</span></summary>' +
+        '<div class="ms-body">' +
+          '<div><b>🏥 병원</b><ul>' + (m.hospital || []).map(function (t) { return '<li>' + esc(t) + '</li>'; }).join('') + '</ul></div>' +
+          '<div><b>🛏 산후조리원</b><ul>' + (m.postpartum_center || []).map(function (t) { return '<li>' + esc(t) + '</li>'; }).join('') + '</ul></div>' +
+          '<div><b>📄 준비물</b><ul>' + (m.documents || []).map(function (t) { return '<li>' + esc(t) + '</li>'; }).join('') + '</ul></div>' +
+          (m.tip ? '<div class="ms-tip">💡 ' + esc(m.tip) + '</div>' : '') +
+        '</div>' +
+      '</details>';
+    });
+
+    h += '<p class="footerNote" style="margin-top:10px">이 계산기는 참고용이에요. 실제 입원·분만·조리원 입소 일정은 담당 전문의와 해당 기관 안내를 따르세요. 예약·환불 규정은 계약서가 기준입니다.</p>';
+    out.innerHTML = h;
+  }
+
+  // ---------- static bits
+  function renderStatic() {
+    var c = DATA.counts || {};
+    $('dataNotes').innerHTML = (DATA.meta.dataset_notes || []).map(esc).join('<br>');
+    $('srcList').innerHTML = (DATA.meta.sources || []).map(function (s) {
+      return '<a href="' + esc(s.url) + '" target="_blank" rel="noopener">' + esc(s.name) + ' — ' + esc(s.url) + '</a>';
+    }).join('');
+    $('footerNote').textContent = '기준일 ' + DATA.meta.updated_at + ' · 분만 가능 병원 ' + c.hospitals + '곳(야간 ' + c.hospitals_night + ') · 산후조리원 ' + c.postpartum_total + '곳 · 모자의료센터 ' + c.mficu_centers + '곳 · 공공산후조리원 ' + c.public_centers_guide + '곳 · 분만취약지 ' + c.shortage_areas + '곳. ' + DATA.meta.disclaimer;
+  }
+
+  // ---------- events
+  function bind() {
+    $('sido').addEventListener('change', function () {
+      state.sido = this.value; state.sg = ''; renderAll();
+    });
+    $('sg').addEventListener('change', function () {
+      state.sg = this.value; renderAll();
+    });
+    var qTimer = null;
+    $('q').addEventListener('input', function () {
+      var v = this.value;
+      clearTimeout(qTimer);
+      qTimer = setTimeout(function () { state.q = v.trim(); renderAll(); }, 180);
+    });
+    $('resetBtn').addEventListener('click', function () {
+      state.sido = ''; state.sg = ''; state.q = ''; $('q').value = ''; renderAll();
+    });
+    var tabs = document.querySelectorAll('.tab');
+    for (var i = 0; i < tabs.length; i++) {
+      tabs[i].addEventListener('click', function () {
+        state.tab = this.getAttribute('data-tab');
+        renderAll();
+      });
+    }
+  }
+
+  function fail(msg) {
+    $('list').innerHTML = '<div class="empty"><strong>데이터를 불러오지 못했어요</strong><span>' + esc(msg) + ' 잠시 후 다시 열어 주세요.</span></div>';
+  }
+
+  function init() {
+    fetch('./data.json', { cache: 'no-store' })
+      .then(function (res) { if (!res.ok) throw new Error('HTTP ' + res.status); return res.json(); })
+      .then(function (json) {
+        DATA = json;
+        renderStatic();
+        bind();
+        renderAll();
+      })
+      .catch(function (err) { fail(String(err && err.message || err)); });
+  }
+
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init);
+  else init();
+})();
+</script>
+</body>
+</html>
