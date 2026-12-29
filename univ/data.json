@@ -1,0 +1,1635 @@
+{
+  "meta": {
+    "app_id": "life-tools/univ",
+    "title": "대학생 실전 혜택·산학연계 데이터",
+    "version": "1.0.0",
+    "as_of": "2026-12-29",
+    "locale": "ko-KR",
+    "currency": "KRW",
+    "disclaimer": "대학별 교내 장학·기숙사·산학 조건·할인 혜택은 매 학기·학과·소득구간별로 수시 변동될 수 있으므로 실제 신청·입학·계약 전 대학알리미·한국장학재단·해당 대학 공식 공지를 확인해야 합니다.",
+    "ui_copy": {
+      "hero_title": "대학·학과를 고르면 혜택·공식 창구를 3초에",
+      "search_placeholder": "대학명 또는 학과(예: 반도체, 경영) 입력",
+      "result_empty": "검색 결과가 없습니다. 대학명을 간단히 입력해 보세요.",
+      "footer_note": "기준일 2026.12.29. · 금액·일정은 학기마다 변경될 수 있습니다."
+    }
+  },
+  "portals": [
+    {
+      "id": "kosaf",
+      "name": "한국장학재단",
+      "url": "https://www.kosaf.go.kr",
+      "purpose": "국가장학금·학자금대출·국가근로·희망사다리·주거안정 통합 신청",
+      "category": "장학금"
+    },
+    {
+      "id": "kosaf_mobile",
+      "name": "한국장학재단 모바일 앱",
+      "url": "https://mo.kosaf.go.kr/apps",
+      "purpose": "모바일 국가장학금·대출 신청",
+      "category": "장학금"
+    },
+    {
+      "id": "academyinfo",
+      "name": "대학알리미",
+      "url": "https://www.academyinfo.go.kr",
+      "purpose": "대학별 장학금·등록금·기숙사·취업률·현장실습 공시",
+      "category": "대학정보"
+    },
+    {
+      "id": "moe",
+      "name": "교육부",
+      "url": "https://www.moe.go.kr",
+      "purpose": "국가장학금 기본계획·정책 보도자료",
+      "category": "정부"
+    },
+    {
+      "id": "law",
+      "name": "국가법령정보센터",
+      "url": "https://www.law.go.kr",
+      "purpose": "계약학과·현장실습·학자금대출 고시 원문",
+      "category": "정부"
+    },
+    {
+      "id": "gov24",
+      "name": "정부24",
+      "url": "https://www.gov.kr",
+      "purpose": "보조금24 지원금·정부 서비스 신청",
+      "category": "정부"
+    },
+    {
+      "id": "youthcenter",
+      "name": "온통청년",
+      "url": "https://www.youthcenter.go.kr",
+      "purpose": "청년 정책(주거·금융·문화·취업) 검색",
+      "category": "정부"
+    },
+    {
+      "id": "happydorm",
+      "name": "행복기숙사",
+      "url": "https://happydorm.or.kr",
+      "purpose": "전국연합 행복기숙사 입주 공고·신청",
+      "category": "주거"
+    },
+    {
+      "id": "kasfo",
+      "name": "한국사학진흥재단",
+      "url": "https://www.kasfo.or.kr",
+      "purpose": "행복기숙사 운영 기관",
+      "category": "주거"
+    },
+    {
+      "id": "lh",
+      "name": "LH청약플러스",
+      "url": "https://apply.lh.or.kr",
+      "purpose": "LH 청년매입임대·행복주택 청약",
+      "category": "주거"
+    },
+    {
+      "id": "lh_info",
+      "name": "LH 청년매입임대 안내",
+      "url": "https://lh.or.kr/menu.es?mid=a10401020200",
+      "purpose": "LH 청년매입임대 자격·임대조건",
+      "category": "주거"
+    },
+    {
+      "id": "sh",
+      "name": "SH 인터넷청약시스템",
+      "url": "https://www.i-sh.co.kr/app/lay2/S48T3477C3478/contents.do",
+      "purpose": "서울 청년매입임대·청년안심주택 청약",
+      "category": "주거"
+    },
+    {
+      "id": "hrdkorea",
+      "name": "한국산업인력공단 일학습병행",
+      "url": "https://www.hrdkorea.or.kr/1/1/2/4",
+      "purpose": "일학습병행(IPP형) 유형·지원 안내",
+      "category": "산학"
+    },
+    {
+      "id": "pdms",
+      "name": "일학습병행 PDMS",
+      "url": "https://pdms.ncs.go.kr/cmn/com/content/stuType.do",
+      "purpose": "재학생 단계 참여유형 안내",
+      "category": "산학"
+    },
+    {
+      "id": "moel",
+      "name": "고용노동부",
+      "url": "https://www.moel.go.kr",
+      "purpose": "최저임금·일학습병행 정책",
+      "category": "정부"
+    },
+    {
+      "id": "minimumwage",
+      "name": "최저임금위원회",
+      "url": "https://www.minimumwage.go.kr",
+      "purpose": "연도별 최저임금 고시",
+      "category": "정부"
+    },
+    {
+      "id": "nais",
+      "name": "첨단산업 인재양성 플랫폼",
+      "url": "https://www.nais.or.kr/about/specialized",
+      "purpose": "첨단산업 특성화대학·부트캠프 현황",
+      "category": "산학"
+    },
+    {
+      "id": "studyinkorea",
+      "name": "한국유학종합시스템",
+      "url": "https://www.studyinkorea.go.kr",
+      "purpose": "GKS 정부초청장학·국비유학 안내",
+      "category": "해외"
+    },
+    {
+      "id": "niied",
+      "name": "국립국제교육원",
+      "url": "https://www.niied.go.kr/web/main/main",
+      "purpose": "GKS·국비유학생·WEST(한미대학생연수)",
+      "category": "해외"
+    },
+    {
+      "id": "koreapass",
+      "name": "K-패스(모두의 카드)",
+      "url": "https://korea-pass.kr/info/intro.do",
+      "purpose": "대중교통 환급 가입·환급률",
+      "category": "교통"
+    },
+    {
+      "id": "mnuri",
+      "name": "문화누리카드",
+      "url": "https://www.mnuri.kr",
+      "purpose": "기초·차상위 문화누리카드 신청·가맹점",
+      "category": "문화"
+    },
+    {
+      "id": "youthculturepass",
+      "name": "청년문화예술패스",
+      "url": "https://www.youthculturepass.or.kr",
+      "purpose": "19~20세 공연·전시·영화·도서 지원",
+      "category": "문화"
+    },
+    {
+      "id": "cultureday",
+      "name": "문화가 있는 날",
+      "url": "https://www.culture.go.kr/local/wday/cltrDay.do",
+      "purpose": "매주 수요일 문화시설 할인·무료 개방",
+      "category": "문화"
+    },
+    {
+      "id": "mcst",
+      "name": "문화체육관광부",
+      "url": "https://www.mcst.go.kr",
+      "purpose": "문화누리·청년문화예술패스 정책",
+      "category": "정부"
+    },
+    {
+      "id": "msedu",
+      "name": "Microsoft Education",
+      "url": "https://www.microsoft.com/ko-kr/education/products/office",
+      "purpose": "Office 365 A1 무료·학생 할인",
+      "category": "SW"
+    },
+    {
+      "id": "notion",
+      "name": "Notion Education",
+      "url": "https://www.notion.com/ko/help/notion-for-education",
+      "purpose": "Notion 교육 요금제 무료",
+      "category": "SW"
+    },
+    {
+      "id": "github",
+      "name": "GitHub Education",
+      "url": "https://github.com/education/students",
+      "purpose": "학생 인증·GitHub Pro 무료",
+      "category": "SW"
+    },
+    {
+      "id": "githubpack",
+      "name": "GitHub Student Developer Pack",
+      "url": "https://education.github.com/pack",
+      "purpose": "학생 개발자 팩 파트너 혜택",
+      "category": "SW"
+    },
+    {
+      "id": "adobe",
+      "name": "Adobe 학생·교사",
+      "url": "https://www.adobe.com/kr/creativecloud/roc/student/buy.html",
+      "purpose": "Creative Cloud 학생 할인",
+      "category": "SW"
+    },
+    {
+      "id": "spotify",
+      "name": "Spotify 학생 요금제",
+      "url": "https://www.spotify.com/kr-ko/student/",
+      "purpose": "Premium 학생 월 6,600원",
+      "category": "음악"
+    },
+    {
+      "id": "youtube",
+      "name": "YouTube 고객센터 학생 할인",
+      "url": "https://support.google.com/youtube/answer/9158808?hl=ko",
+      "purpose": "학생 멤버십 제공 국가·자격 확인",
+      "category": "영상"
+    }
+  ],
+  "universities": [
+    {
+      "id": "skku",
+      "name": "성균관대학교",
+      "region": "서울",
+      "type": "4년제 사립",
+      "tags": [
+        "반도체",
+        "AI",
+        "배터리",
+        "채용조건형"
+      ],
+      "contract_majors": [
+        {
+          "major": "반도체시스템공학과",
+          "company": "삼성전자",
+          "model": "채용조건형",
+          "note": "2028학년도 학종 50명(보도)"
+        },
+        {
+          "major": "지능형소프트웨어학과",
+          "company": "삼성전자",
+          "model": "채용조건형",
+          "note": "2028학년도 학종 35명(보도)"
+        },
+        {
+          "major": "배터리학과",
+          "company": "삼성SDI",
+          "model": "채용조건형",
+          "note": "2028학년도 학종 20명(보도)"
+        }
+      ],
+      "notes": [
+        "2026년 첨단산업 특성화대학 바이오 분야 신규 선정"
+      ],
+      "source_ids": [
+        "feel2real-20261203",
+        "newsis-20260611"
+      ]
+    },
+    {
+      "id": "yonsei",
+      "name": "연세대학교",
+      "region": "서울",
+      "type": "4년제 사립",
+      "tags": [
+        "반도체",
+        "디스플레이",
+        "채용조건형"
+      ],
+      "contract_majors": [
+        {
+          "major": "시스템반도체공학과",
+          "company": "삼성전자",
+          "model": "채용조건형",
+          "note": "2028학년도 학종 48명(보도)"
+        },
+        {
+          "major": "디스플레이융합공학과",
+          "company": "LG디스플레이",
+          "model": "채용조건형",
+          "note": "2028학년도 학종 15명(보도)"
+        }
+      ],
+      "notes": [
+        "시스템반도체: 입사 포기 시 삼성 장학금 전액 반환(학과 공지)",
+        "평점 2.7 미만 시 입사 보장 취소·장학금 반환"
+      ],
+      "source_ids": [
+        "feel2real-20261203",
+        "alphamo-20261206"
+      ]
+    },
+    {
+      "id": "korea",
+      "name": "고려대학교",
+      "region": "서울",
+      "type": "4년제 사립",
+      "tags": [
+        "반도체",
+        "통신",
+        "모빌리티",
+        "채용조건형"
+      ],
+      "contract_majors": [
+        {
+          "major": "반도체공학과",
+          "company": "SK하이닉스",
+          "model": "채용조건형",
+          "note": "2028학년도 학종 28명(보도)"
+        },
+        {
+          "major": "차세대통신학과",
+          "company": "삼성전자",
+          "model": "채용조건형",
+          "note": "2028학년도 학종 20명(보도)"
+        },
+        {
+          "major": "스마트모빌리티학부",
+          "company": "현대자동차",
+          "model": "채용조건형",
+          "note": "2028학년도 학종 30명(보도)"
+        }
+      ],
+      "notes": [
+        "차세대통신: 산학장학금은 대여 장학금 개념(미입사·중도 퇴사 시 변제)"
+      ],
+      "source_ids": [
+        "feel2real-20261203",
+        "alphamo-20261206"
+      ]
+    },
+    {
+      "id": "kaist",
+      "name": "KAIST",
+      "region": "충청권",
+      "type": "과학기술원",
+      "tags": [
+        "반도체",
+        "채용조건형"
+      ],
+      "contract_majors": [
+        {
+          "major": "반도체시스템공학과",
+          "company": "삼성전자",
+          "model": "채용조건형",
+          "note": "2028학년도 학종 40명(보도)"
+        }
+      ],
+      "notes": [
+        "의무 근무: 수혜 기간의 2배(1~2학년 제외)",
+        "의무 기간 전 퇴사 시 잔여 기간 일할 반납"
+      ],
+      "source_ids": [
+        "feel2real-20261203",
+        "summusedu-20261019"
+      ]
+    },
+    {
+      "id": "postech",
+      "name": "포스텍",
+      "region": "경북",
+      "type": "과학기술원",
+      "tags": [
+        "반도체",
+        "채용조건형"
+      ],
+      "contract_majors": [
+        {
+          "major": "반도체공학과",
+          "company": "삼성전자",
+          "model": "채용조건형",
+          "note": "2028학년도 학종 40명(보도)"
+        }
+      ],
+      "notes": [],
+      "source_ids": [
+        "feel2real-20261203"
+      ]
+    },
+    {
+      "id": "unist",
+      "name": "UNIST",
+      "region": "울산",
+      "type": "과학기술원",
+      "tags": [
+        "반도체",
+        "채용조건형"
+      ],
+      "contract_majors": [
+        {
+          "major": "반도체공학과",
+          "company": "삼성전자",
+          "model": "채용조건형",
+          "note": "2028학년도 학종 40명(보도)"
+        }
+      ],
+      "notes": [
+        "미입사·중도포기·전과 시 삼성전자 혜택 전액 반납(공개 안내)"
+      ],
+      "source_ids": [
+        "feel2real-20261203",
+        "summusedu-20261019"
+      ]
+    },
+    {
+      "id": "hanyang",
+      "name": "한양대학교",
+      "region": "서울·경기(ERICA)",
+      "type": "4년제 사립",
+      "tags": [
+        "반도체",
+        "조기취업형",
+        "채용조건형"
+      ],
+      "contract_majors": [
+        {
+          "major": "반도체공학과",
+          "company": "SK하이닉스",
+          "model": "채용조건형",
+          "note": "2028학년도 학종 14명(보도), 의무 근무 수혜 기간×2(2026 신입생부터)"
+        },
+        {
+          "major": "스마트융합공학부(ERICA)",
+          "company": "다수 참여기업",
+          "model": "조기취업형",
+          "note": "2027학년도 수시 150명, 3년 120학점"
+        }
+      ],
+      "notes": [
+        "반도체공학과: 자퇴·전과 시 지원금 100% 반환"
+      ],
+      "source_ids": [
+        "feel2real-20261203",
+        "kyobit-20260830"
+      ]
+    },
+    {
+      "id": "soongsil",
+      "name": "숭실대학교",
+      "region": "서울",
+      "type": "4년제 사립",
+      "tags": [
+        "정보보호",
+        "채용조건형"
+      ],
+      "contract_majors": [
+        {
+          "major": "정보보호학과",
+          "company": "LG유플러스",
+          "model": "채용조건형",
+          "note": "2028학년도 학종 8명(보도), 의무 근무 4년"
+        }
+      ],
+      "notes": [
+        "의무 기간 중 퇴사 시 잔여 기간 비례+이자 반환",
+        "1~2학년 일반장학금은 중도 포기해도 환수하지 않음"
+      ],
+      "source_ids": [
+        "feel2real-20261203",
+        "alphamo-20261206"
+      ]
+    },
+    {
+      "id": "pusan",
+      "name": "부산대학교",
+      "region": "부산",
+      "type": "4년제 국립",
+      "tags": [
+        "가전",
+        "파란사다리",
+        "채용조건형"
+      ],
+      "contract_majors": [
+        {
+          "major": "스마트가전공학과",
+          "company": "LG전자",
+          "model": "채용조건형",
+          "note": "2028학년도 학종 11명(보도), 2027학년도 신입생 첫 모집"
+        }
+      ],
+      "notes": [
+        "2026 파란사다리 부산경남권 주관대학"
+      ],
+      "source_ids": [
+        "feel2real-20261203",
+        "newsis-20260611"
+      ]
+    },
+    {
+      "id": "kyungpook",
+      "name": "경북대학교",
+      "region": "대구",
+      "type": "4년제 국립",
+      "tags": [
+        "반도체",
+        "AI",
+        "채용조건형"
+      ],
+      "contract_majors": [
+        {
+          "major": "모바일AI공학전공",
+          "company": "삼성전자",
+          "model": "채용조건형",
+          "note": "2028학년도 학종 5명(보도)"
+        }
+      ],
+      "notes": [
+        "첨단산업 특성화대학 반도체(단독형)",
+        "의무 근무 최대 4년(보도)"
+      ],
+      "source_ids": [
+        "feel2real-20261203",
+        "alphamo-20261206",
+        "moe-20260417"
+      ]
+    },
+    {
+      "id": "gist",
+      "name": "GIST",
+      "region": "광주",
+      "type": "과학기술원",
+      "tags": [
+        "반도체",
+        "채용조건형"
+      ],
+      "contract_majors": [
+        {
+          "major": "반도체공학과",
+          "company": "삼성전자",
+          "model": "채용조건형",
+          "note": "2028학년도 학종 30명(보도)"
+        }
+      ],
+      "notes": [],
+      "source_ids": [
+        "feel2real-20261203"
+      ]
+    },
+    {
+      "id": "dgist",
+      "name": "DGIST",
+      "region": "대구",
+      "type": "과학기술원",
+      "tags": [
+        "반도체",
+        "채용조건형"
+      ],
+      "contract_majors": [
+        {
+          "major": "반도체공학과",
+          "company": "삼성전자",
+          "model": "채용조건형",
+          "note": "2028학년도 학종 30명(보도)"
+        }
+      ],
+      "notes": [
+        "의무 근무: 수혜 기간의 2배",
+        "의무 기간 전 퇴사 시 잔여 기간 일할 반납"
+      ],
+      "source_ids": [
+        "feel2real-20261203",
+        "summusedu-20261019"
+      ]
+    },
+    {
+      "id": "gumi",
+      "name": "구미대학교",
+      "region": "경북",
+      "type": "전문대",
+      "tags": [
+        "조기취업형",
+        "전문학사"
+      ],
+      "contract_majors": [
+        {
+          "major": "조기취업형 계약학과",
+          "company": "지역 중견·강소기업 다수",
+          "model": "조기취업형",
+          "note": "1학년 전액 국비, 2학년 본인 25%·대학·기업·지자체 각 25%"
+        }
+      ],
+      "notes": [
+        "1학년 2학기 지원은 직전 학기 취득학점 70점 이상",
+        "의무 종사: 수혜학기×6개월(동일기업 지속 시 6개월당 2개월 감면)"
+      ],
+      "source_ids": [
+        "gumi-faq"
+      ]
+    }
+  ],
+  "benefits_checklist": [
+    {
+      "id": "national_scholarship_1",
+      "category": "장학금",
+      "title": "국가장학금 Ⅰ유형",
+      "audience": "학부 재학·신입·편입·복학생, 학자금 지원 9구간 이하(2027년 가~라)",
+      "benefit": "연 600·440·360·100만 원(구간별), 기초·차상위 등록금 전액",
+      "deadline": "2027-1학기 1차 2027-01-07 18:00",
+      "steps": [
+        "한국장학재단 로그인",
+        "장학금 신청·학적 선택",
+        "가구원 동의",
+        "서류 제출",
+        "구간·선정 결과 확인"
+      ],
+      "portal_ids": [
+        "kosaf",
+        "kosaf_mobile"
+      ],
+      "caution": "재학생은 1차 신청이 원칙, 2차는 재학 중 2회만",
+      "volatility": "medium"
+    },
+    {
+      "id": "national_scholarship_2",
+      "category": "장학금",
+      "title": "국가장학금 Ⅱ유형",
+      "audience": "학자금 지원 9구간 이하, 대학 자체 선발",
+      "benefit": "대학별 등록금 범위 내 차등 지원",
+      "deadline": "대학별 공지",
+      "steps": [
+        "국가장학금 신청",
+        "소속 대학 장학 공지 확인"
+      ],
+      "portal_ids": [
+        "kosaf"
+      ],
+      "caution": "대학별 선발 기준·인원이 다름",
+      "volatility": "high"
+    },
+    {
+      "id": "multi_child_scholarship",
+      "category": "장학금",
+      "title": "다자녀 국가장학금",
+      "audience": "자녀 3명 이상 가구, 9구간 이하",
+      "benefit": "첫째·둘째 610·505·465·135만 원, 셋째 이상 1~8구간 등록금 전액·9구간 200만 원",
+      "deadline": "국가장학금 신청 기간과 동일",
+      "steps": [
+        "국가장학금 신청 시 자동 심사"
+      ],
+      "portal_ids": [
+        "kosaf"
+      ],
+      "caution": "가족관계 증빙이 필요할 수 있음",
+      "volatility": "medium"
+    },
+    {
+      "id": "regional_talent_scholarship",
+      "category": "장학금",
+      "title": "지역인재장학금",
+      "audience": "비수도권 고교 졸업 → 비수도권 대학 신입생, 9구간 이하",
+      "benefit": "등록금 전액(기초~6구간 전 학기, 7~9구간 1년)",
+      "deadline": "입학 학기 대학 추천",
+      "steps": [
+        "대학 장학 공지 확인",
+        "대학 추천"
+      ],
+      "portal_ids": [
+        "kosaf"
+      ],
+      "caution": "성적우수형은 수능 2개 영역 3등급 또는 내신 3등급",
+      "volatility": "medium"
+    },
+    {
+      "id": "national_work",
+      "category": "장학금",
+      "title": "국가근로장학금",
+      "audience": "9구간 이하, 직전 학기 C0(70점) 이상",
+      "benefit": "교내 시급 10,320원 / 교외 12,790원",
+      "deadline": "국가장학금 신청 기간에 통합 신청",
+      "steps": [
+        "한국장학재단 신청",
+        "희망 근로지 신청",
+        "대학 선발"
+      ],
+      "portal_ids": [
+        "kosaf",
+        "gov24"
+      ],
+      "caution": "학기 중 월 80시간·학기당 640시간 한도",
+      "volatility": "medium"
+    },
+    {
+      "id": "excellent_scholarship",
+      "category": "장학금",
+      "title": "국가우수장학금(인문100년·이공계·예술체육비전·전문기술인재)",
+      "audience": "해당 계열 1학년·3학년 우수학생(대학 추천)",
+      "benefit": "등록금 전액 + 생활비 학기당 250만 원 등",
+      "deadline": "매년 4~6월 대학 공지",
+      "steps": [
+        "대학 추천",
+        "한국장학재단 신청"
+      ],
+      "portal_ids": [
+        "kosaf"
+      ],
+      "caution": "성적 기준(백분위 87~90점) 유지 필요",
+      "volatility": "medium"
+    },
+    {
+      "id": "hope_ladder_1",
+      "category": "장학금",
+      "title": "희망사다리 Ⅰ유형(중소기업 취업연계)",
+      "audience": "일반대 3학년 이상·전문대 2학년 이상, 백분위 70점 이상",
+      "benefit": "등록금 전액 + 학기당 취·창업지원금 200만 원",
+      "deadline": "학기별 재단 공지",
+      "steps": [
+        "대학 참여 여부 확인",
+        "한국장학재단 신청·사전교육"
+      ],
+      "portal_ids": [
+        "kosaf"
+      ],
+      "caution": "졸업 후 수혜학기×6개월 중소·중견기업 취·창업 의무(미이행 시 환수)",
+      "volatility": "medium"
+    },
+    {
+      "id": "hope_ladder_2",
+      "category": "장학금",
+      "title": "희망사다리 Ⅱ유형(고졸 후학습자)",
+      "audience": "최종학력 고졸, 재직 2년 이상(중소·중견 재직자는 1년 이상)",
+      "benefit": "중소·중견 재직 등록금 전액 / 대기업·비영리 50%",
+      "deadline": "학기별 재단 공지",
+      "steps": [
+        "한국장학재단 신청"
+      ],
+      "portal_ids": [
+        "kosaf"
+      ],
+      "caution": "수혜학기×4개월 의무재직",
+      "volatility": "medium"
+    },
+    {
+      "id": "housing_stability",
+      "category": "장학금",
+      "title": "주거안정장학금",
+      "audience": "기초·차상위, 만 39세 이하 미혼, 원거리 진학",
+      "benefit": "월 최대 20만 원(연 240만 원)",
+      "deadline": "국가장학금 신청 기간",
+      "steps": [
+        "한국장학재단 신청",
+        "가구원 동의",
+        "지급요청서 제출"
+      ],
+      "portal_ids": [
+        "kosaf"
+      ],
+      "caution": "방학 미지원, 타 주거지원금 중복 불가",
+      "volatility": "medium"
+    },
+    {
+      "id": "loan_after_income",
+      "category": "학자금대출",
+      "title": "취업 후 상환 학자금대출",
+      "audience": "만 35세 이하 학부(계약학과 채용조건형·선취업후진학·중소기업 재직자 45세)",
+      "benefit": "등록금 전액·생활비 학기당 200만 원, 변동 연 1.70%",
+      "deadline": "2026-2학기 11.17. 마감, 2027-1학기 공지 확인",
+      "steps": [
+        "한국장학재단 신청",
+        "서류 제출",
+        "등록금 수납 기간 실행"
+      ],
+      "portal_ids": [
+        "kosaf",
+        "law"
+      ],
+      "caution": "연소득 3,037만 원 초과 시 의무상환 시작",
+      "volatility": "high"
+    },
+    {
+      "id": "loan_general",
+      "category": "학자금대출",
+      "title": "일반 상환 학자금대출",
+      "audience": "만 55세 이하 학부, 재학생 12학점·70점 이상",
+      "benefit": "등록금 총한도 4,000만~9,000만 원, 고정 연 1.70%",
+      "deadline": "학기별 공지",
+      "steps": [
+        "한국장학재단 신청"
+      ],
+      "portal_ids": [
+        "kosaf"
+      ],
+      "caution": "최장 20년(거치 10년+상환 10년)",
+      "volatility": "high"
+    },
+    {
+      "id": "loan_ai",
+      "category": "학자금대출",
+      "title": "AI학업장려 학자금대출",
+      "audience": "AI·SW중심대학 AI거점대학 사업 대상 학과",
+      "benefit": "연 200만 원, 총 1,000만 원",
+      "deadline": "2026-2학기 신설",
+      "steps": [
+        "대학 대상 학과 확인",
+        "한국장학재단 신청"
+      ],
+      "portal_ids": [
+        "kosaf"
+      ],
+      "caution": "학적 변경 시 전액 상환 조건",
+      "volatility": "high"
+    },
+    {
+      "id": "paran_sadari",
+      "category": "해외",
+      "title": "파란사다리",
+      "audience": "학자금 지원 6구간 이내 또는 사회적 취약계층 재학생",
+      "benefit": "항공·기숙·현지 교육비, 4~5주 해외연수",
+      "deadline": "매년 4월(2026년 4.13.~4.30.)",
+      "steps": [
+        "참여대학·권역 주관대학 공지 확인",
+        "대학 추천·지원"
+      ],
+      "portal_ids": [
+        "kosaf",
+        "moe"
+      ],
+      "caution": "1개 대학만 신청 가능, 중도포기 시 지원금 회수",
+      "volatility": "high"
+    },
+    {
+      "id": "west",
+      "category": "해외",
+      "title": "한미대학생연수(WEST)",
+      "audience": "4년제 4학기(전문대 2학기) 이상 재·휴학생",
+      "benefit": "어학연수+미국 인턴십, 지원구간별 최대 2,400만~3,400만 원",
+      "deadline": "반기 모집(2026 하반기 7.1.~8.5.)",
+      "steps": [
+        "월드잡플러스 온라인 지원",
+        "대학 추천·서류 제출",
+        "지원구간 확인"
+      ],
+      "portal_ids": [
+        "niied",
+        "studyinkorea"
+      ],
+      "caution": "학점 인정 불가, 귀책 중단 시 환수",
+      "volatility": "high"
+    },
+    {
+      "id": "national_study_abroad",
+      "category": "해외",
+      "title": "국비유학생(일반·꿈나래·기술기능인)",
+      "audience": "국내 4년제 졸업(예정)자, 외국어·한국사 자격",
+      "benefit": "석·박사 최대 3년 지원",
+      "deadline": "매년 3~4월 공고, 5월 접수",
+      "steps": [
+        "한국유학종합시스템 접수",
+        "서류·면접"
+      ],
+      "portal_ids": [
+        "niied",
+        "studyinkorea"
+      ],
+      "caution": "꿈나래 전형은 소득·차상위 등 요건",
+      "volatility": "high"
+    },
+    {
+      "id": "gks",
+      "category": "해외",
+      "title": "정부초청 외국인 장학생(GKS-U)",
+      "audience": "초청 대상국 외국인, 만 25세 미만",
+      "benefit": "학비 전액·한국어연수·항공료·생활비",
+      "deadline": "2027 GKS-U 대사관 트랙 2026.9.15.~9.30.",
+      "steps": [
+        "한국유학종합시스템 신청"
+      ],
+      "portal_ids": [
+        "studyinkorea"
+      ],
+      "caution": "한국 고교 졸업자는 지원 불가",
+      "volatility": "high"
+    },
+    {
+      "id": "dorm_university",
+      "category": "주거",
+      "title": "교내 기숙사",
+      "audience": "해당 대학 재학생",
+      "benefit": "학교 부지 내, 월 20만~50만 원대",
+      "deadline": "학기 전 대학 공지",
+      "steps": [
+        "대학 기숙사 공지 확인",
+        "온라인 신청"
+      ],
+      "portal_ids": [
+        "academyinfo"
+      ],
+      "caution": "성적·거리 기준, 학기 단위",
+      "volatility": "wide"
+    },
+    {
+      "id": "happydorm",
+      "category": "주거",
+      "title": "행복기숙사(연합/사립)",
+      "audience": "기숙사 소재 지역 대학(원)생",
+      "benefit": "2인실 월 22만~36만 원대, 사회배려자 우선·사립형 50% 이상 지원",
+      "deadline": "1학기 1월 전후, 2학기 7~8월",
+      "steps": [
+        "happydorm.or.kr 공고 확인",
+        "온라인 신청·증빙 제출"
+      ],
+      "portal_ids": [
+        "happydorm",
+        "kasfo"
+      ],
+      "caution": "식비 의무·보증금 별도, 기숙사별 상이",
+      "volatility": "high"
+    },
+    {
+      "id": "lh_youth_rental",
+      "category": "주거",
+      "title": "LH 청년매입임대주택",
+      "audience": "만 19~39세 미혼 무주택 대학생·취업준비생·청년",
+      "benefit": "보증금 100~200만 원, 시세 40~50%, 최장 10년",
+      "deadline": "분기별(3·6·9·12월) 공고",
+      "steps": [
+        "LH청약플러스 공고 확인",
+        "온라인 청약"
+      ],
+      "portal_ids": [
+        "lh",
+        "lh_info"
+      ],
+      "caution": "1인 1주택만 신청, 중복 신청 시 무효",
+      "volatility": "high"
+    },
+    {
+      "id": "sh_youth_rental",
+      "category": "주거",
+      "title": "SH 청년매입임대·청년안심주택",
+      "audience": "서울 소재 대학 재학생 등 만 19~39세 미혼 무주택",
+      "benefit": "시세 30~50%, 보증금 100~200만 원(대학생)",
+      "deadline": "반기·수시 공고",
+      "steps": [
+        "SH 인터넷청약 공고 확인",
+        "온라인 청약"
+      ],
+      "portal_ids": [
+        "sh"
+      ],
+      "caution": "공공임대와 민간임대 구분 확인",
+      "volatility": "high"
+    },
+    {
+      "id": "standard_internship",
+      "category": "산학",
+      "title": "표준현장실습학기제",
+      "audience": "대학·기업 협약 현장실습 참여 학생",
+      "benefit": "월 최저임금 75% 이상 실습지원비(2027년 1,677,225원)",
+      "deadline": "학기별 대학·기업 공고",
+      "steps": [
+        "학교 현장실습센터 공지 확인",
+        "협약·운영계획서 확인",
+        "실습"
+      ],
+      "portal_ids": [
+        "law",
+        "moel",
+        "minimumwage"
+      ],
+      "caution": "현물·장학금 형태 지급 불가, 미지급 시 불인정",
+      "volatility": "medium"
+    },
+    {
+      "id": "ipp",
+      "category": "산학",
+      "title": "IPP형 일학습병행(4년제 재학형)",
+      "audience": "4학년 진입자(잔여 2학기 이상)",
+      "benefit": "Off-JT 학점 + OJT 급여(최저임금 이상) + 장학금(대학별) + 자격(L4·L5)",
+      "deadline": "3~4학년 2학기(10~12월) 모집",
+      "steps": [
+        "사업단 상담",
+        "기업 지원·면접",
+        "Off-JT·OJT"
+      ],
+      "portal_ids": [
+        "hrdkorea",
+        "pdms"
+      ],
+      "caution": "중도탈락 시 장학금 지급 불가 등 학교별 규정",
+      "volatility": "medium"
+    },
+    {
+      "id": "capstone",
+      "category": "산학",
+      "title": "캡스톤디자인(LINC 3.0)",
+      "audience": "참여학과 3~4학년, 2인 이상 팀",
+      "benefit": "재료비·시제품 제작비·경진대회 참가비",
+      "deadline": "학기 초 과제 신청",
+      "steps": [
+        "캡스톤디자인 교과 수강",
+        "과제 신청서 제출"
+      ],
+      "portal_ids": [
+        "moe"
+      ],
+      "caution": "기업연계 과제는 기업 지도위원 참여",
+      "volatility": "medium"
+    },
+    {
+      "id": "ms365",
+      "category": "SW",
+      "title": "Microsoft 365 Education A1",
+      "audience": "학교 계정 보유 학생",
+      "benefit": "웹·모바일 Word·Excel·PPT·Teams 무료",
+      "deadline": "상시",
+      "steps": [
+        "학교 이메일로 무료 A1 시작"
+      ],
+      "portal_ids": [
+        "msedu"
+      ],
+      "caution": "설치형 데스크톱 앱은 미포함(학교 A3/A5 확인)",
+      "volatility": "medium"
+    },
+    {
+      "id": "notion_edu",
+      "category": "SW",
+      "title": "Notion Education",
+      "audience": "학교 이메일이 기본 이메일인 1인 워크스페이스",
+      "benefit": "Plus 수준 기능 무료, 10GB",
+      "deadline": "상시(1년마다 재인증)",
+      "steps": [
+        "설정 → 요금제 업그레이드 → 무료로 교육 요금제 이용하기"
+      ],
+      "portal_ids": [
+        "notion"
+      ],
+      "caution": "유료 업그레이드 시 교육 자격 영구 상실",
+      "volatility": "medium"
+    },
+    {
+      "id": "github_pack",
+      "category": "SW",
+      "title": "GitHub Student Developer Pack",
+      "audience": "만 13세 이상 학생 인증",
+      "benefit": "GitHub Pro·Copilot Student 무료 + 80개 이상 파트너 혜택",
+      "deadline": "상시(인증 2년 유효)",
+      "steps": [
+        "GitHub Education 신청",
+        "학생 인증"
+      ],
+      "portal_ids": [
+        "github",
+        "githubpack"
+      ],
+      "caution": "파트너 혜택 수시 변경",
+      "volatility": "medium"
+    },
+    {
+      "id": "adobe_student",
+      "category": "SW",
+      "title": "Adobe Creative Cloud 학생·교사",
+      "audience": "만 13세 이상 재학·교직",
+      "benefit": "첫해 월 30,300원(정가 87,900원)",
+      "deadline": "상시",
+      "steps": [
+        "Adobe 학생 페이지 결제",
+        "학교 이메일·재학 증빙"
+      ],
+      "portal_ids": [
+        "adobe"
+      ],
+      "caution": "첫해 이후 갱신가 상승, 중도 해지 위약금",
+      "volatility": "high"
+    },
+    {
+      "id": "spotify_student",
+      "category": "음악",
+      "title": "Spotify Premium 학생",
+      "audience": "승인된 대학 학생(18세 이상)",
+      "benefit": "월 6,600원(1개월 무료), 최대 4년",
+      "deadline": "상시",
+      "steps": [
+        "Spotify 학생 페이지에서 SheerID 인증"
+      ],
+      "portal_ids": [
+        "spotify"
+      ],
+      "caution": "12개월마다 재인증",
+      "volatility": "high"
+    },
+    {
+      "id": "kpass",
+      "category": "교통",
+      "title": "K-패스(모두의 카드)",
+      "audience": "만 19세 이상, 청년 만 19~34세",
+      "benefit": "청년 30% 환급(월 15회 이상), 정액형 비교 적용",
+      "deadline": "상시",
+      "steps": [
+        "K-패스 카드 발급",
+        "앱·누리집 회원가입",
+        "대중교통 이용"
+      ],
+      "portal_ids": [
+        "koreapass",
+        "gov24"
+      ],
+      "caution": "2027년 환급률·기준금액 변경 가능",
+      "volatility": "high"
+    },
+    {
+      "id": "culture_nuri",
+      "category": "문화",
+      "title": "문화누리카드",
+      "audience": "6세 이상 기초생활수급자·차상위계층",
+      "benefit": "연 15만 원(+청소년·60~64세 1만 원)",
+      "deadline": "발급 11.30., 사용 12.31.",
+      "steps": [
+        "주민센터 또는 mnuri.kr 신청"
+      ],
+      "portal_ids": [
+        "mnuri",
+        "mcst"
+      ],
+      "caution": "예산 소진 시 조기 마감",
+      "volatility": "high"
+    },
+    {
+      "id": "youth_culture_pass",
+      "category": "문화",
+      "title": "청년문화예술패스",
+      "audience": "만 19~20세(2006~2007년생), 생애 최초 1회",
+      "benefit": "수도권 15만 / 비수도권 20만 원",
+      "deadline": "2026.2.25.~6.30.(2차 ~11.30.)",
+      "steps": [
+        "youthculturepass.or.kr 신청"
+      ],
+      "portal_ids": [
+        "youthculturepass",
+        "gov24"
+      ],
+      "caution": "2027년 19~34세 확대 추진 중(확정 전)",
+      "volatility": "high"
+    },
+    {
+      "id": "national_museum",
+      "category": "문화",
+      "title": "국공립 박물관·미술관·궁능 할인",
+      "audience": "만 24세 이하, 대학생(국립현대미술관)",
+      "benefit": "상설전시·입장 무료, 문화가 있는 날 매주 수요일",
+      "deadline": "상시",
+      "steps": [
+        "신분증 제시"
+      ],
+      "portal_ids": [
+        "mcst",
+        "cultureday"
+      ],
+      "caution": "특별전·기획전 제외 가능",
+      "volatility": "medium"
+    }
+  ],
+  "academic_indicators": [
+    {
+      "key": "scholarship_per_student",
+      "label": "재학생 1인당 장학금",
+      "unit": "원",
+      "formula": "(교내+교외 장학금) / 재학생 수",
+      "source": "대학알리미 지표설명(1인당 연간 장학금)",
+      "why": "같은 등록금이라도 장학 혜택 규모가 큰 학교를 비교",
+      "caution": "전년도 기준, 교내·교외 비중을 함께 확인"
+    },
+    {
+      "key": "scholarship_recipients",
+      "label": "장학금 수혜 현황(수혜 인원·금액)",
+      "unit": "명·원",
+      "formula": "대학알리미 '장학금 수혜 현황' 공시값",
+      "source": "대학정보공시 공시항목(한국장학재단, 8월 공시)",
+      "why": "장학금 수혜율을 확인",
+      "caution": "수혜율 산식은 대학알리미 지표 설명 확인"
+    },
+    {
+      "key": "loan_usage",
+      "label": "학자금대출 현황",
+      "unit": "명·원",
+      "formula": "대학알리미 '학자금 대출 현황' 공시값",
+      "source": "대학정보공시 공시항목(한국장학재단)",
+      "why": "학자금대출 이용 규모 비교",
+      "caution": "자료추출 시점(당해연도 6.30.) 기준"
+    },
+    {
+      "key": "avg_tuition",
+      "label": "평균 등록금",
+      "unit": "원/년",
+      "formula": "(학과별 학년별 등록금×입학정원)의 합 / 정원내 입학정원의 합",
+      "source": "대학알리미 지표설명(평균 등록금)",
+      "why": "실제 교육비 부담 비교",
+      "caution": "입학금 제외, 계약학과는 제외"
+    },
+    {
+      "key": "dorm_capacity",
+      "label": "기숙사 수용률",
+      "unit": "%",
+      "formula": "수용 가능 인원 / 재학생 수 × 100",
+      "source": "대학알리미 지표설명(기숙사 수용률)",
+      "why": "기숙사 자리 경쟁 정도",
+      "caution": "학교 밖 행복기숙사 수용인원 포함(추천입사생)"
+    },
+    {
+      "key": "dorm_fee",
+      "label": "기숙사비 납부제도·기숙사 현황",
+      "unit": "원",
+      "formula": "대학알리미 '기숙사 현황·기숙사비 납부제도 현황' 공시값",
+      "source": "대학정보공시 공시항목(한국사학진흥재단, 10월 공시)",
+      "why": "월 기숙사비·식비 포함 여부 비교",
+      "caution": "식비·보증금 별도 여부 확인"
+    },
+    {
+      "key": "employment_rate",
+      "label": "취업률",
+      "unit": "%",
+      "formula": "(건강보험직장가입자+해외취업자+농림어업종사자+개인창작활동종사자+1인(창)사업자+프리랜서) / (졸업자−진학자−입대자−취업불가능자−외국인유학생−직장가입 제외 대상자) × 100",
+      "source": "대학알리미 지표설명(취업률)",
+      "why": "졸업 후 진로 성과 비교",
+      "caution": "전년도 12.31. 기준, 계열 구성 영향 큼"
+    },
+    {
+      "key": "retention_rate",
+      "label": "유지취업률",
+      "unit": "%",
+      "formula": "대학알리미 졸업생 진로 공시값(1년 후 유지취업)",
+      "source": "대학알리미 졸업생 진로 현황",
+      "why": "취업의 질(지속성) 확인",
+      "caution": "공시 시점·대상 확인"
+    },
+    {
+      "key": "field_practice",
+      "label": "현장실습 운영 현황",
+      "unit": "명·건",
+      "formula": "대학알리미 '현장실습 운영 현황' 공시값",
+      "source": "대학정보공시 공시항목(한국연구재단, 6월 공시)",
+      "why": "표준현장실습·IPP 참여 기회가 많은 학교인지 확인",
+      "caution": "전년도 3.1.~당해연도 2월 말 기준"
+    },
+    {
+      "key": "student_edu_cost",
+      "label": "학생 1인당 교육비",
+      "unit": "원",
+      "formula": "총교육비 / 재학생 수",
+      "source": "대학알리미 지표설명(학생 1인당 교육비)",
+      "why": "교육 투자 규모 비교",
+      "caution": "국·공립과 사립 회계 범위가 다름"
+    },
+    {
+      "key": "faculty_per_student",
+      "label": "전임교원 1인당 학생 수",
+      "unit": "명",
+      "formula": "재학생 / 재학생 기준 전임교원",
+      "source": "대학알리미 지표설명",
+      "why": "강의·지도 여건",
+      "caution": "계약학과·원격학과 재학생 제외"
+    },
+    {
+      "key": "freshman_competition",
+      "label": "신입생 경쟁률",
+      "unit": ":1",
+      "formula": "정원내 지원자 수 / 정원내 모집인원",
+      "source": "대학알리미 지표설명(신입생 경쟁률)",
+      "why": "입학 난이도 참고",
+      "caution": "전형별 경쟁률은 입학처 자료 확인"
+    },
+    {
+      "key": "foreign_students",
+      "label": "외국인 학생 수",
+      "unit": "명",
+      "formula": "학위과정+교육과정 공동운영생+연수과정생",
+      "source": "대학알리미 지표설명(외국인 학생 수)",
+      "why": "국제화·교환학생 환경 참고",
+      "caution": "교환학생 파견 인원과는 다른 지표"
+    }
+  ],
+  "contract_department_types": [
+    {
+      "id": "reskilling",
+      "name": "재교육형 계약학과",
+      "who": "산업체 재직자(입학일 기준 10개월 이상 재직)",
+      "tuition": "산업체 50% 이상 부담",
+      "obligation": "졸업 후 최소 1년 근무(중소기업 계약학과 지침)",
+      "quota": "학년 정원 20% 이내(첨단분야 등 50% 가능)",
+      "caution": "재직 중 퇴직 시 제적·환수 사유"
+    },
+    {
+      "id": "hiring_condition",
+      "name": "채용조건형 계약학과",
+      "who": "고교 졸업(예정)자 등 신입생(기업 면접 참여)",
+      "tuition": "산업체 50% 이상(기업별 100%)",
+      "obligation": "졸업 후 최소 2년, 졸업 후 3개월 내 취업",
+      "quota": "학년 정원 20% 이내(첨단분야 50% 가능)",
+      "caution": "의무 근무·반환은 기업-학생 장학생 약정서에 따름"
+    },
+    {
+      "id": "early_employment",
+      "name": "조기취업형 계약학과",
+      "who": "고교 졸업(예정)자, 입학과 동시에 채용 확약",
+      "tuition": "1학년 희망사다리Ⅰ 전액 + 학기당 취·창업지원금 200만 원, 2~3학년 기업 50%",
+      "obligation": "졸업까지 고용 유지 + 수혜학기×6개월 의무종사",
+      "quota": "대학·학과별(선도대학 사업)",
+      "caution": "자퇴·제적 시 1학년 등록금·지원금 전액 반납, 일반휴학 원칙 불가"
+    },
+    {
+      "id": "mixed",
+      "name": "혼합형 계약학과",
+      "who": "1학년 채용조건형 → 2학년부터 재교육형",
+      "tuition": "1학년 정부 100%, 2·3학년 기업 50%·학생 50%",
+      "obligation": "졸업 후 최소 2년",
+      "quota": "학년 정원 20% 이내",
+      "caution": "조기취업형의 내부 운영 구조"
+    }
+  ],
+  "housing_options": [
+    {
+      "id": "univ_dorm",
+      "name": "교내 기숙사",
+      "who": "해당 대학 재학생",
+      "cost": "월 20만~50만 원대(대학별)",
+      "period": "학기 단위",
+      "apply": "각 대학 기숙사 공지",
+      "caution": "성적·거리 기준"
+    },
+    {
+      "id": "happy_dorm_private",
+      "name": "행복기숙사(사립형)",
+      "who": "해당 대학 재학생",
+      "cost": "대학별(사회배려자 기숙사비 50% 이상 지원)",
+      "period": "학기 단위",
+      "apply": "각 대학 기숙사 공지",
+      "caution": "사업계획에 정한 인원·기준"
+    },
+    {
+      "id": "happy_dorm_union",
+      "name": "행복기숙사(연합형)",
+      "who": "기숙사 소재 지역 대학(원)생",
+      "cost": "2인실 월 22만~36만 원대(식비·보증금 별도)",
+      "period": "6개월 단위",
+      "apply": "happydorm.or.kr",
+      "caution": "식비 의무인 곳 있음, 성적 C0 이상"
+    },
+    {
+      "id": "lh_sh_youth",
+      "name": "LH·SH 청년매입임대·행복주택·청년안심주택",
+      "who": "만 19~39세 미혼 무주택 청년·대학생·취업준비생",
+      "cost": "시세 30~50%, 보증금 100~200만 원(대학생)",
+      "period": "2년+재계약 4회, 최장 10년(혼인 시 20년)",
+      "apply": "LH청약플러스 / SH 인터넷청약",
+      "caution": "공고 회차별 소득·자산 기준 변경"
+    }
+  ],
+  "discounts": [
+    {
+      "id": "ms_a1",
+      "name": "Microsoft 365 Education A1",
+      "benefit": "웹·모바일 Office 무료",
+      "cost": "0원",
+      "condition": "학교 계정",
+      "caution": "설치형 앱 미포함"
+    },
+    {
+      "id": "notion_edu",
+      "name": "Notion Education",
+      "benefit": "Plus 수준 기능 무료",
+      "cost": "0원",
+      "condition": "학교 이메일=기본 이메일, 1인 워크스페이스",
+      "caution": "매년 재인증"
+    },
+    {
+      "id": "github_pack",
+      "name": "GitHub Student Developer Pack",
+      "benefit": "Pro·Copilot·파트너 혜택",
+      "cost": "0원",
+      "condition": "만 13세 이상 학생 인증",
+      "caution": "혜택 수시 변경"
+    },
+    {
+      "id": "adobe_cc",
+      "name": "Adobe Creative Cloud 학생·교사",
+      "benefit": "20개 이상 앱",
+      "cost": "첫해 월 30,300원(정가 87,900원)",
+      "condition": "만 13세 이상 재학·교직",
+      "caution": "갱신가 상승·위약금"
+    },
+    {
+      "id": "youtube_premium",
+      "name": "YouTube Premium",
+      "benefit": "광고 제거·백그라운드·YouTube Music",
+      "cost": "월 14,900원(라이트 8,500원)",
+      "condition": "만 19세 이상",
+      "caution": "학생 요금제 국내 미제공"
+    },
+    {
+      "id": "spotify_student",
+      "name": "Spotify Premium 학생",
+      "benefit": "광고 없는 음악",
+      "cost": "월 6,600원",
+      "condition": "대학 학생 SheerID 인증",
+      "caution": "최대 4년, 12개월 재인증"
+    },
+    {
+      "id": "kpass",
+      "name": "K-패스(모두의 카드)",
+      "benefit": "대중교통비 20~53% 또는 기준금액 초과분 환급",
+      "cost": "무료(카드 발급)",
+      "condition": "만 19세 이상, 월 15회 이상",
+      "caution": "2027년 제도 변경 가능"
+    },
+    {
+      "id": "culture_nuri",
+      "name": "문화누리카드",
+      "benefit": "연 15만 원",
+      "condition": "기초·차상위(6세 이상)",
+      "cost": "0원",
+      "caution": "예산 소진 시 마감"
+    },
+    {
+      "id": "youth_culture_pass",
+      "name": "청년문화예술패스",
+      "benefit": "수도권 15만 / 비수도권 20만 원",
+      "condition": "만 19~20세(2006~2007년생)",
+      "cost": "0원",
+      "caution": "생애 최초 1회"
+    },
+    {
+      "id": "national_museum",
+      "name": "국공립 박물관·미술관·궁능",
+      "benefit": "만 24세 이하·대학생 무료, 매주 수요일 문화가 있는 날",
+      "condition": "신분증",
+      "cost": "0원",
+      "caution": "특별전 제외 가능"
+    }
+  ],
+  "glossary": [
+    {
+      "term": "학자금 지원구간",
+      "easy": "부모(또는 배우자)의 소득·재산을 월 소득으로 환산한 '소득인정액'으로 나누는 칸. 2026년 1~10구간, 2027년부터 가~마 5구간."
+    },
+    {
+      "term": "소득인정액",
+      "easy": "소득평가액 + 재산의 소득환산액 − 형제자매 공제. 월급만이 아니라 집·예금·자동차까지 소득으로 환산해 더한 값."
+    },
+    {
+      "term": "기준 중위소득",
+      "easy": "정부가 매년 고시하는 가구 소득의 가운데 값. 학자금 지원구간 경곗값은 '4인 가구 기준 중위소득 × 비율'로 정함."
+    },
+    {
+      "term": "국가장학금 Ⅰ유형",
+      "easy": "소득구간에 따라 등록금을 직접 지원하는 국가장학금. 2026년 1~3구간 연 600만 원."
+    },
+    {
+      "term": "국가장학금 Ⅱ유형",
+      "easy": "대학이 자체 기준으로 뽑아 등록금을 지원하는 국가장학금. 대학마다 금액·기준이 다름."
+    },
+    {
+      "term": "다자녀 국가장학금",
+      "easy": "자녀 3명 이상 가구 대학생에게 더 많이 주는 국가장학금. 셋째 이상은 8구간 이하 등록금 전액."
+    },
+    {
+      "term": "지역인재장학금",
+      "easy": "비수도권 고교를 나와 비수도권 대학에 입학한 신입생에게 등록금 전액을 주는 장학금."
+    },
+    {
+      "term": "국가근로장학금",
+      "easy": "학교(교내)나 기관(교외)에서 일하고 시급을 받는 장학금. 2026년 교내 10,320원·교외 12,790원."
+    },
+    {
+      "term": "인문100년·이공계 국가우수장학금",
+      "easy": "인문사회·자연공학 계열 우수학생에게 등록금 전액 + 생활비를 지원하는 장학금(대학 추천)."
+    },
+    {
+      "term": "희망사다리 Ⅰ유형",
+      "easy": "중소·중견기업 취업·창업을 조건으로 등록금 전액 + 학기당 200만 원을 주는 장학금. 졸업 후 수혜학기×6개월 의무종사."
+    },
+    {
+      "term": "희망사다리 Ⅱ유형",
+      "easy": "고졸 후 일하면서 대학에 다니는 사람에게 등록금을 주는 장학금. 수혜학기×4개월 의무재직."
+    },
+    {
+      "term": "주거안정장학금",
+      "easy": "기초·차상위 학생이 집에서 먼 대학에 다닐 때 월세·기숙사비를 월 최대 20만 원까지 지원."
+    },
+    {
+      "term": "취업 후 상환 학자금대출",
+      "easy": "재학 중에는 갚지 않고, 일정 소득(연 3,037만 원)을 넘으면 소득에 비례해 갚는 대출. 금리 연 1.70%."
+    },
+    {
+      "term": "일반 상환 학자금대출",
+      "easy": "거치기간(최대 10년) 뒤 10년 안에 원리금을 갚는 대출. 고정금리 연 1.70%."
+    },
+    {
+      "term": "상환기준소득",
+      "easy": "취업 후 상환 대출의 의무상환이 시작되는 소득선. 2026년 귀속 연소득 3,037만 원(공제 후 2,056만 원)."
+    },
+    {
+      "term": "계약학과",
+      "easy": "대학이 기업·정부와 계약을 맺어 만든 학과. 등록금을 기업이 대고, 대신 그 기업에 일할 의무가 붙기도 함."
+    },
+    {
+      "term": "채용조건형 계약학과",
+      "easy": "기업이 '졸업하면 채용'을 조건으로 학자금을 대는 학과. 졸업 후 최소 2년 근무·미이행 시 반환."
+    },
+    {
+      "term": "재교육형 계약학과",
+      "easy": "이미 다니는 회사가 직원을 다시 교육시키려고 만든 학과. 산업체가 등록금 50% 이상 부담."
+    },
+    {
+      "term": "조기취업형 계약학과",
+      "easy": "입학과 동시에 채용이 확정되고 3년 만에 4년제 학위를 받는 학과. 1학년 등록금은 정부(희망사다리)가 지원."
+    },
+    {
+      "term": "혼합형 계약학과",
+      "easy": "1학년은 채용조건형, 2~3학년은 재교육형으로 운영하는 구조(조기취업형 내부 구조)."
+    },
+    {
+      "term": "첨단분야 계약학과",
+      "easy": "반도체·AI 등 첨단산업 인재를 기업과 함께 키우는 계약학과. 정원 20%→50%까지 늘릴 수 있음."
+    },
+    {
+      "term": "표준현장실습학기제(Co-op)",
+      "easy": "교육부 기준을 지킨 현장실습. 최소 1개월 이상, 월 최저임금의 75% 이상 실습지원비를 의무로 지급."
+    },
+    {
+      "term": "자율현장실습학기제",
+      "easy": "표준과 달리 학교·기관이 자유롭게 운영하는 현장실습. 직무교육 25% 초과, 요건 충족 시 제한적 무급 허용."
+    },
+    {
+      "term": "실습지원비",
+      "easy": "현장실습 학생에게 기업이 직접 주는 돈. 식사·기숙사 같은 현물이나 장학금 형태는 인정되지 않음."
+    },
+    {
+      "term": "IPP형 일학습병행",
+      "easy": "4학년 때 1학기 학교 이론교육(Off-JT)+1학기 기업 실무(OJT)로 일하며 학점과 자격(L4·L5)을 얻는 제도."
+    },
+    {
+      "term": "Off-JT / OJT",
+      "easy": "Off-JT는 사업장 밖(학교) 훈련, OJT는 기업 현장 훈련."
+    },
+    {
+      "term": "캡스톤디자인",
+      "easy": "기업·지역이 낸 문제를 팀으로 해결하며 학점을 받는 정규 교과목(종합설계). 재료비를 지원받기도 함."
+    },
+    {
+      "term": "행복기숙사",
+      "easy": "한국사학진흥재단이 지은 공공기숙사. 대학 안 '사립형'과 여러 대학이 함께 쓰는 '연합형'이 있음."
+    },
+    {
+      "term": "청년매입임대주택",
+      "easy": "LH·SH가 집을 사들여 청년에게 시세 30~50%로 빌려주는 공공임대. 대학생은 보증금 100~200만 원."
+    },
+    {
+      "term": "교환학생",
+      "easy": "본교와 협정을 맺은 외국대학에 가서 학점을 인정받는 것. 본교 등록금만 내는 경우가 많음."
+    },
+    {
+      "term": "방문학생",
+      "easy": "협정이 없거나 다른 조건으로 외국대학에 가는 것. 본교와 상대교 등록금을 모두 낼 수 있음."
+    },
+    {
+      "term": "복수학위",
+      "easy": "두 대학의 졸업 요건을 모두 채워 양쪽 학위를 받는 과정. 보통 2년 이상 체류."
+    },
+    {
+      "term": "파란사다리",
+      "easy": "취약계층 대학생에게 4~5주 해외연수(항공·기숙·교육비)를 지원하는 교육부·한국장학재단 사업."
+    },
+    {
+      "term": "GKS(정부초청장학)",
+      "easy": "외국인 학생이 한국에 유학 오도록 정부가 학비·생활비를 주는 장학 제도. 한국 학생 대상은 국비유학생."
+    },
+    {
+      "term": "K-패스(모두의 카드)",
+      "easy": "대중교통을 월 15회 이상 타면 교통비 일부를 돌려주는 제도. 청년은 30%, 기준금액 초과분 전액 환급 방식도 있음."
+    }
+  ],
+  "change_watch": [
+    {
+      "item": "국가장학금 지원구간",
+      "as_of_2026": "1~10구간",
+      "watch_2027": "가~마 5구간, 2027년 경곗값·단가 확정 공고"
+    },
+    {
+      "item": "학자금대출 금리",
+      "as_of_2026": "연 1.70%(2026-2학기)",
+      "watch_2027": "2027-1학기 금리·일정 1월 초 공고"
+    },
+    {
+      "item": "국가근로 시급",
+      "as_of_2026": "교내 10,320원 / 교외 12,790원",
+      "watch_2027": "최저임금 10,700원 연동 조정 여부"
+    },
+    {
+      "item": "표준현장실습 실습지원비",
+      "as_of_2026": "월 1,617,660원(75%)",
+      "watch_2027": "월 1,677,225원(75%), 개정 고시 2027.1.1. 시행"
+    },
+    {
+      "item": "K-패스",
+      "as_of_2026": "청년 30%, 시차시간 60%(~12.31.)",
+      "watch_2027": "환급률·정액형 기준금액 변경 여부"
+    },
+    {
+      "item": "청년문화예술패스",
+      "as_of_2026": "19~20세, 생애 1회",
+      "watch_2027": "19~34세 매년 지원 추진 중(확정 전)"
+    },
+    {
+      "item": "YouTube 학생 요금",
+      "as_of_2026": "국내 미제공",
+      "watch_2027": "제공 국가 확대 여부"
+    },
+    {
+      "item": "Adobe 학생 갱신가",
+      "as_of_2026": "첫해 월 30,300원",
+      "watch_2027": "갱신가·프로모션 확인"
+    },
+    {
+      "item": "지역협약정원제",
+      "as_of_2026": "추진 중(법령 개정 전)",
+      "watch_2027": "시행 여부·적용 대학"
+    }
+  ]
+}
