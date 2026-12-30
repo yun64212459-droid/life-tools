@@ -192,7 +192,7 @@
   .note-inline.warn { background: rgba(255,224,138,.16); }
 
   /* 가전 목록 */
-  .sticky-summary { position: sticky; top: 54px; z-index: 6; display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap; background: var(--green-soft); border: 1.5px solid var(--green-border); color: var(--green-dark); border-radius: var(--radius-md); padding: 9px 12px; font-size: 12.5px; font-weight: 800; }
+  .sticky-summary { position: sticky; top: 62px; z-index: 6; display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap; background: var(--green-soft); border: 1.5px solid var(--green-border); color: var(--green-dark); border-radius: var(--radius-md); padding: 9px 12px; font-size: 12.5px; font-weight: 800; }
   .sticky-summary .sright { font-size: 12px; font-weight: 800; }
   .sticky-summary a { color: var(--green-dark); font-weight: 800; text-decoration: underline; }
   .appl-list { display: flex; flex-direction: column; gap: 8px; }
@@ -1719,7 +1719,14 @@ var ELECTRIC_UI = (function () {
     /* ① 요금 */
     bindSeg('segTariff', 'data-val', function (v) { S.tariff = v; renderBill(); });
     bindSeg('segSeason', 'data-val', function (v) { S.season = v; renderBill(); });
-    bindSeg('segMode', 'data-val', function (v) { S.mode = v; renderBill(); });
+    bindSeg('segMode', 'data-val', function (v) {
+      if (S.mode === 'appliance' && v === 'direct') {
+        var k = Math.round(E.totalAppliancesKwh(S.appl));
+        if (k > 0) { S.kwhDirect = k; $('inKwh').value = k; }
+      }
+      S.mode = v;
+      renderBill();
+    });
     $('selDiscount').addEventListener('change', function () { S.discount = this.value; renderBill(); });
     $('inKwh').addEventListener('input', function () {
       var v = this.value === '' ? 0 : Number(this.value);
