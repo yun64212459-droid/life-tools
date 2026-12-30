@@ -130,7 +130,8 @@
   .dob-input {
     appearance: none;
     -webkit-appearance: none;
-    flex: 1 1 180px;
+    flex: 1 1 130px;
+    min-width: 0;
     min-height: 46px;
     padding: 0 14px;
     border: none;
@@ -140,11 +141,76 @@
     font: inherit;
     font-size: 16px;
     font-weight: 600;
+    letter-spacing: 0.02em;
+  }
+  .dob-input::placeholder {
+    color: var(--faint);
+    font-weight: 500;
+    letter-spacing: 0;
   }
   .dob-input:focus {
     outline: 2px solid var(--key);
     outline-offset: -2px;
   }
+  .dob-row-sub {
+    margin-top: 8px;
+    gap: 6px;
+  }
+  /* .btn 보다 뒤에 오지 않으므로 선택자를 두 단계로 써서 .btn 규칙을 덮는다 */
+  .btn.btn-sm {
+    min-height: 36px;
+    padding: 0 12px;
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--quiet);
+  }
+  .btn.dob-calc {
+    flex: 0 0 auto;
+    padding: 0 12px;
+  }
+  .cal-wrap {
+    position: relative;
+    flex: 0 0 46px;
+    width: 46px;
+    height: 46px;
+    border-radius: var(--radius-sm);
+    background: var(--fill);
+    display: grid;
+    place-items: center;
+    overflow: hidden;
+  }
+  .cal-wrap:focus-within {
+    outline: 2px solid var(--key);
+    outline-offset: -2px;
+  }
+  .cal-icon {
+    font-size: 18px;
+    line-height: 1;
+    pointer-events: none;
+  }
+  .dob-picker {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    margin: 0;
+    padding: 0;
+    border: none;
+    opacity: 0;
+    background: transparent;
+    cursor: pointer;
+    font-size: 16px;
+  }
+  .dob-msg {
+    margin: 8px 0 0;
+    font-size: 12.5px;
+    font-weight: 600;
+    line-height: 1.45;
+    color: var(--quiet);
+  }
+  .dob-msg.err { color: var(--danger); }
+  .dob-msg.ok { color: var(--ok); }
+  .dob-msg:empty { display: none; }
   .btn {
     appearance: none;
     border: none;
@@ -428,9 +494,19 @@
       <span id="age-badge" style="font-size:13px;font-weight:700;color:var(--quiet);">미입력</span>
     </div>
     <div class="dob-row">
-      <input id="dob" class="dob-input" type="date" aria-label="아기 생년월일 선택">
-      <button id="sample-btn" class="btn" type="button">예시 날짜</button>
-      <button id="reset-btn" class="btn" type="button">초기화</button>
+      <input id="dob" class="dob-input" type="text" inputmode="numeric" maxlength="10" placeholder="예: 20240515"
+             autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" enterkeyhint="done"
+             aria-label="아기 생년월일 8자리 숫자 입력" aria-describedby="dob-msg">
+      <button id="calc-btn" class="btn btn-key dob-calc" type="button">계산</button>
+      <span class="cal-wrap" id="cal-wrap">
+        <span class="cal-icon" aria-hidden="true">📅</span>
+        <input id="dob-picker" class="dob-picker" type="date" min="1900-01-01" aria-label="달력에서 생년월일 고르기">
+      </span>
+    </div>
+    <p id="dob-msg" class="dob-msg" role="status" aria-live="polite"></p>
+    <div class="dob-row dob-row-sub">
+      <button id="sample-btn" class="btn btn-sm" type="button">예시 날짜</button>
+      <button id="reset-btn" class="btn btn-sm" type="button">초기화</button>
     </div>
     <div class="progress-track" aria-hidden="true"><div id="progress-fill" class="progress-fill"></div></div>
     <p class="note">입력한 날짜와 체크 기록은 <strong>현재 기기 브라우저에만 저장</strong>되며 외부 서버로 전송되지 않습니다. 주민등록번호 같은 민감정보는 입력하지 마세요.</p>
@@ -582,7 +658,103 @@
     { key: "done", title: "생후 12~18개월+ · 완료기 (유아식 전환)", minM: 12, maxM: 999, desc: "진밥~밥 · 3끼 + 간식 · 약 150~200g", sub: "가족 식단에서 조미료·간만 덜어낸 유아식으로 천천히 넘어갑니다. 생우유는 돌 이후 가능." }
   ];
 
+  /* ==== BABYVAX-LOGIC:START ==== */
+  // 생년월일 직접 입력 로직(순수 함수만 모음) — 테스트 스크립트가 이 블록을 그대로 실행해 검증한다.
+  var BABYVAX = (function () {
+    var MIN_YEAR = 1900;
+    var MAX_DIGITS = 8;
+    var DAYS = [31, 28, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31];
+    var MSG = {
+      hint8: "예: 20240515처럼 8자리 숫자로 입력해 주세요.",
+      year: "연도는 1900년 이후로 입력해 주세요.",
+      month: "달은 01~12 사이로 입력해 주세요.",
+      future: "오늘 이후 날짜는 생년월일로 입력할 수 없어요."
+    };
+
+    function pad2(n) { return (n < 10 ? "0" : "") + n; }
+    function digitsOf(s) { return String(s == null ? "" : s).replace(/\D+/g, ""); }
+    function isLeap(y) { return (y % 4 === 0 && y % 100 !== 0) || y % 400 === 0; }
+    function daysInMonth(y, m) {
+      if (m === 2) return isLeap(y) ? 29 : 28;
+      return DAYS[m - 1] || 0;
+    }
+    // 숫자 0~8자리를 "YYYY-MM-DD" 형태로 끊어 준다.
+    // 4자리(연도)·6자리(연도+월)가 찼을 때는 다음 칸을 안내하도록 하이픈을 미리 붙인다.
+    function formatDigits(d) {
+      d = digitsOf(d).slice(0, MAX_DIGITS);
+      if (d.length < 4) return d;
+      if (d.length === 4) return d + "-";
+      if (d.length < 6) return d.slice(0, 4) + "-" + d.slice(4);
+      if (d.length === 6) return d.slice(0, 4) + "-" + d.slice(4) + "-";
+      return d.slice(0, 4) + "-" + d.slice(4, 6) + "-" + d.slice(6);
+    }
+    // 하이픈을 건너뛰고 "숫자 digitCount개 뒤"에 놓일 커서 위치.
+    function caretAfterDigits(formatted, digitCount) {
+      if (digitCount <= 0) return 0;
+      var seen = 0, i = 0;
+      for (; i < formatted.length; i++) {
+        var c = formatted.charCodeAt(i);
+        if (c >= 48 && c <= 57) {
+          seen++;
+          if (seen === digitCount) { i++; break; }
+        }
+      }
+      if (formatted.charAt(i) === "-") i++;
+      return Math.min(i, formatted.length);
+    }
+    // 편집 한 번(raw=편집 직후 입력칸 문자열, caret=그때 커서 위치)의 결과를 계산한다.
+    // 하이픈만 지워진 경우에는 하이픈 앞의 숫자 하나를 함께 지워, 백스페이스가 하이픈에 막히지 않게 한다.
+    function edit(prev, raw, caret) {
+      raw = String(raw == null ? "" : raw);
+      if (caret == null || caret < 0 || caret > raw.length) caret = raw.length;
+      var prevDigits = prev && prev.digits ? prev.digits : "";
+      var prevValue = prev && prev.value ? prev.value : "";
+      var digitsBefore = digitsOf(raw.slice(0, caret)).length;
+      var digits = digitsOf(raw);
+
+      if (digits === prevDigits && raw.length < prevValue.length && digitsBefore > 0) {
+        digits = digits.slice(0, digitsBefore - 1) + digits.slice(digitsBefore);
+        digitsBefore -= 1;
+      }
+      if (digits.length > MAX_DIGITS) {
+        digits = digits.slice(0, MAX_DIGITS);
+        if (digitsBefore > MAX_DIGITS) digitsBefore = MAX_DIGITS;
+      }
+      var value = formatDigits(digits);
+      return { value: value, caret: caretAfterDigits(value, digitsBefore), digits: digits };
+    }
+    // 8자리 숫자(또는 구분자가 섞인 입력)를 실제 달력 날짜인지까지 검증한다.
+    // todayIso: "YYYY-MM-DD" — 이 날짜보다 뒤(미래)는 생년월일로 인정하지 않는다.
+    function validate(input, todayIso) {
+      var d = digitsOf(input);
+      if (d.length === 0) return { ok: false, code: "empty", message: "" };
+      if (d.length < MAX_DIGITS) {
+        return { ok: false, code: "incomplete", message: MSG.hint8 + " (" + d.length + "/8자리)" };
+      }
+      d = d.slice(0, MAX_DIGITS);
+      var y = parseInt(d.slice(0, 4), 10);
+      var m = parseInt(d.slice(4, 6), 10);
+      var day = parseInt(d.slice(6, 8), 10);
+      if (y < MIN_YEAR) return { ok: false, code: "year", message: MSG.year };
+      if (m < 1 || m > 12) return { ok: false, code: "month", message: MSG.month };
+      var maxDay = daysInMonth(y, m);
+      if (day < 1 || day > maxDay) {
+        return { ok: false, code: "day", message: y + "년 " + pad2(m) + "월은 " + maxDay + "일까지예요. " + pad2(m) + "월 " + pad2(day) + "일은 없는 날짜예요." };
+      }
+      var iso = y + "-" + pad2(m) + "-" + pad2(day);
+      if (todayIso && iso > todayIso) return { ok: false, code: "future", message: MSG.future };
+      return { ok: true, code: "ok", iso: iso, year: y, month: m, day: day, message: y + "년 " + m + "월 " + day + "일생으로 계산했어요." };
+    }
+    return { MIN_YEAR: MIN_YEAR, MAX_DIGITS: MAX_DIGITS, MSG: MSG, pad2: pad2, digitsOf: digitsOf, isLeap: isLeap, daysInMonth: daysInMonth, formatDigits: formatDigits, caretAfterDigits: caretAfterDigits, edit: edit, validate: validate };
+  })();
+  /* ==== BABYVAX-LOGIC:END ==== */
+
   var dobInput = document.getElementById("dob");
+  var dobPicker = document.getElementById("dob-picker");
+  var calWrap = document.getElementById("cal-wrap");
+  var dobMsg = document.getElementById("dob-msg");
+  var dobState = { value: "", digits: "" };
+  var activeDob = "";
   var ageBadge = document.getElementById("age-badge");
   var statDone = document.getElementById("stat-done");
   var statPending = document.getElementById("stat-pending");
@@ -601,9 +773,9 @@
   function fmtDate(d) {
     return d.getFullYear() + "." + String(d.getMonth() + 1).padStart(2, "0") + "." + String(d.getDate()).padStart(2, "0");
   }
-  function parseDOB(str) {
-    if (!str) return null;
-    var p = str.split("-").map(Number);
+  function parseISO(iso) {
+    if (!iso) return null;
+    var p = iso.split("-").map(Number);
     if (p.length !== 3) return null;
     var d = new Date(p[0], p[1] - 1, p[2]);
     return isNaN(d.getTime()) ? null : d;
@@ -646,7 +818,7 @@
   }
 
   function render() {
-    var dob = parseDOB(dobInput.value);
+    var dob = parseISO(activeDob);
     var now = new Date();
     now = new Date(now.getFullYear(), now.getMonth(), now.getDate());
 
@@ -785,21 +957,130 @@
     });
   }
 
-  dobInput.value = localStorage.getItem("baby_dob") || "";
-  dobInput.addEventListener("change", function () {
-    if (dobInput.value) localStorage.setItem("baby_dob", dobInput.value);
+  function todayIsoStr() {
+    var n = new Date();
+    return n.getFullYear() + "-" + BABYVAX.pad2(n.getMonth() + 1) + "-" + BABYVAX.pad2(n.getDate());
+  }
+
+  function setDobMsg(kind, text) {
+    dobMsg.className = "dob-msg" + (kind ? " " + kind : "");
+    dobMsg.textContent = text || "";
+  }
+
+  function setActiveDob(iso) {
+    activeDob = iso || "";
+    if (activeDob) localStorage.setItem("baby_dob", activeDob);
     else localStorage.removeItem("baby_dob");
+    if (activeDob) dobPicker.value = activeDob;
     render();
+  }
+
+  // 입력칸의 8자리 날짜를 검증해 계산 결과에 반영한다. 8자리 유효 날짜가 되면 버튼 없이 바로 계산된다.
+  function evaluateDob() {
+    var digits = dobState.digits;
+    if (!digits.length) {
+      setDobMsg("", "");
+      if (activeDob) setActiveDob("");
+      return;
+    }
+    if (digits.length < BABYVAX.MAX_DIGITS) {
+      setDobMsg("", BABYVAX.MSG.hint8 + " (" + digits.length + "/8자리)");
+      return;
+    }
+    var v = BABYVAX.validate(digits, todayIsoStr());
+    if (v.ok) {
+      setDobMsg("ok", v.message);
+      if (activeDob !== v.iso) setActiveDob(v.iso);
+      else localStorage.setItem("baby_dob", v.iso);
+    } else {
+      setDobMsg("err", v.message);
+      if (activeDob) setActiveDob("");
+    }
+  }
+
+  // 입력칸의 현재 문자열·커서 위치를 기준으로 하이픈 포맷과 커서를 다시 맞춘다.
+  function reformatInput() {
+    var next = BABYVAX.edit({ value: dobState.value, digits: dobState.digits }, dobInput.value, dobInput.selectionStart);
+    dobState.value = next.value;
+    dobState.digits = next.digits;
+    if (dobInput.value !== next.value) dobInput.value = next.value;
+    try { dobInput.setSelectionRange(next.caret, next.caret); } catch (e) {}
+  }
+
+  // 유효한 ISO 날짜("YYYY-MM-DD")를 입력칸·저장소·계산 결과에 한꺼번에 반영한다.
+  function applyIso(iso) {
+    var digits = BABYVAX.digitsOf(iso).slice(0, BABYVAX.MAX_DIGITS);
+    var v = BABYVAX.validate(digits, todayIsoStr());
+    if (!v.ok) { setDobMsg("err", v.message); return false; }
+    dobState.digits = digits;
+    dobState.value = v.iso;
+    dobInput.value = v.iso;
+    dobPicker.value = v.iso;
+    setDobMsg("ok", v.message);
+    setActiveDob(v.iso);
+    return true;
+  }
+
+  dobPicker.max = todayIsoStr();
+
+  // 저장된 생년월일 불러오기 — 예전 저장값도 "YYYY-MM-DD" ISO 형식이라 그대로 호환된다.
+  (function restoreDob() {
+    var savedDigits = BABYVAX.digitsOf(localStorage.getItem("baby_dob") || "").slice(0, BABYVAX.MAX_DIGITS);
+    if (!savedDigits) return;
+    dobState.digits = savedDigits;
+    dobState.value = BABYVAX.formatDigits(savedDigits);
+    dobInput.value = dobState.value;
+    var v = BABYVAX.validate(savedDigits, todayIsoStr());
+    if (v.ok) {
+      activeDob = v.iso;
+      dobPicker.value = v.iso;
+      setDobMsg("ok", v.message);
+    } else {
+      setDobMsg("err", v.message);
+    }
+  })();
+
+  dobInput.addEventListener("input", function () {
+    reformatInput();
+    evaluateDob();
+  });
+
+  dobInput.addEventListener("keydown", function (e) {
+    if (e.key === "Enter") {
+      e.preventDefault();
+      reformatInput();
+      evaluateDob();
+    }
+  });
+
+  document.getElementById("calc-btn").addEventListener("click", function () {
+    reformatInput();
+    evaluateDob();
+    if (dobState.digits.length < BABYVAX.MAX_DIGITS) dobInput.focus();
+  });
+
+  // 달력 아이콘(보조)에서 고른 날짜
+  dobPicker.addEventListener("change", function () {
+    if (!dobPicker.value) return;
+    applyIso(dobPicker.value);
+  });
+  calWrap.addEventListener("click", function () {
+    if (typeof dobPicker.showPicker === "function") {
+      try { dobPicker.showPicker(); } catch (e) {}
+    }
   });
 
   document.getElementById("sample-btn").addEventListener("click", function () {
-    dobInput.value = "2026-06-01";
-    localStorage.setItem("baby_dob", "2026-06-01");
-    render();
+    applyIso("2026-06-01");
   });
 
   document.getElementById("reset-btn").addEventListener("click", function () {
+    dobState.value = "";
+    dobState.digits = "";
     dobInput.value = "";
+    dobPicker.value = "";
+    activeDob = "";
+    setDobMsg("", "");
     localStorage.removeItem("baby_dob");
     VACCINES.forEach(function (v) {
       localStorage.removeItem("vax_done_" + v.id);
