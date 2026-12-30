@@ -89,6 +89,16 @@
     color: var(--quiet);
     letter-spacing: 0.01em;
   }
+  .notice {
+    margin: 0;
+    padding: 11px 13px;
+    border-radius: var(--radius-sm);
+    background: var(--fill);
+    color: var(--quiet);
+    font-size: 12.5px;
+    line-height: 1.55;
+  }
+  .notice strong { color: var(--text); }
   .tool {
     display: flex;
     flex-direction: column;
@@ -202,6 +212,9 @@
     <h1>무료 생활 계산기 모음</h1>
     <p>로그인 없이, 설치 없이, 휴대폰 브라우저에서 바로 쓰는 생활 도구입니다. 입력한 내용은 내 기기에만 저장돼요.</p>
   </header>
+
+  <!-- 필수 면책 ① 상단 -->
+  <p class="notice" id="topDisclaimer" role="note">이 페이지의 모든 계산·검색 결과는 <strong>참고용</strong>이며, 실제 전기요금·복지 자격·대학 혜택·병원·조리원·예방접종 정보는 공식 기관이나 해당 기관 전화로 꼭 확인하세요.</p>
 
   <div class="section-label">지금 쓸 수 있는 도구</div>
 
@@ -329,7 +342,7 @@
     </a>
   </div>
 
-  <p class="footer-note">이 페이지의 계산 결과는 참고용이며, 실제 접종 시기·지원 자격은 아이의 건강 상태나 가구 조건에 따라 달라질 수 있으니 담당 소아청소년과 전문의나 공식 기관에서 꼭 확인하세요. · 운영: <a href="https://semi2929.tistory.com/" target="_blank" rel="noopener" style="color:var(--quiet);">붉은돼지 블로그</a></p>
+  <p class="footer-note">이 페이지의 모든 계산·검색 결과는 참고용이며, 전기요금·복지 자격·대학 혜택·분만병원·산후조리원·생활 도구·예방접종 정보는 제도·요금·일정 변동에 따라 달라질 수 있으니 실제 신청·방문·계약 전에 공식 기관과 해당 기관 전화로 꼭 확인하세요. · 운영: <a href="https://semi2929.tistory.com/" target="_blank" rel="noopener" style="color:var(--quiet);">붉은돼지 블로그</a></p>
 </div>
 </body>
 </html>

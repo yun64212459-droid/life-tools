@@ -116,6 +116,17 @@
     color: var(--quiet);
     background: var(--panel);
   }
+  /* 상·하단 면책 안내 (하단 footer와 같은 취지) */
+  .notice {
+    background: var(--warn-bg);
+    color: var(--warn-text);
+    border-radius: var(--radius-sm);
+    padding: 12px 14px;
+    font-size: 13px;
+    line-height: 1.55;
+  }
+  .notice strong { font-weight: 800; }
+  .notice p { margin: 4px 0 0; font-size: 12.5px; line-height: 1.6; }
   /* Tabs */
   .tabs {
     display: grid;
@@ -352,6 +363,14 @@
     background: #9A4035;
     opacity: .65;
   }
+  /* 의료 40 · 주거 48 · 교육·차상위 50이 2%p 안에 몰려 있어 라벨을 세 줄로 어긋나게 둔다 */
+  .gauge-marks.gauge-marks-3 { height: 44px; }
+  .gauge-mark.r2 { top: 15px; }
+  .gauge-mark.r3 { top: 30px; }
+  .gauge-mark.r2::before { top: -37px; height: 33px; }
+  .gauge-mark.r3::before { top: -52px; height: 48px; }
+  .gauge-mark.from-left { transform: translateX(0); }
+  .gauge-mark.from-left::before { left: 0; }
 
   /* List rows */
   .benefit-list {
@@ -581,6 +600,64 @@
   .vax-date { text-align: right; font-variant-numeric: tabular-nums; }
   .vax-date strong { font-size: 13px; color: var(--green-dark); }
 
+  /* Vaccine birth-date direct entry (8-digit numeric + optional calendar) */
+  .vax-input-row { display: flex; align-items: stretch; gap: 8px; }
+  .vax-input-row .input-box { flex: 1 1 auto; min-width: 0; }
+  .input-box input.vax-date {
+    text-align: left;
+    font-size: 19px;
+    font-weight: 800;
+    letter-spacing: 0.02em;
+  }
+  .input-box input.vax-date::placeholder {
+    color: var(--quiet);
+    opacity: .55;
+    font-weight: 500;
+    font-size: 16px;
+    letter-spacing: 0;
+  }
+  .vax-cal-wrap {
+    position: relative;
+    flex: 0 0 52px;
+    width: 52px;
+    min-height: 52px;
+    border-radius: var(--radius-md);
+    background: var(--ground);
+    border: 1.5px solid var(--line);
+    display: grid;
+    place-items: center;
+    overflow: hidden;
+  }
+  .vax-cal-wrap:focus-within { border-color: var(--green); }
+  .vax-cal-icon { font-size: 19px; line-height: 1; pointer-events: none; }
+  .vax-cal-picker {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    margin: 0;
+    padding: 0;
+    border: none;
+    opacity: 0;
+    background: transparent;
+    cursor: pointer;
+    font-size: 16px;
+  }
+  .vax-dob-msg {
+    margin: 0;
+    font-size: 12.5px;
+    font-weight: 600;
+    line-height: 1.45;
+    color: var(--quiet);
+  }
+  .vax-dob-msg.err { color: var(--bad-text); }
+  .vax-dob-msg.ok { color: var(--good-text); }
+  .vax-dob-msg:empty { display: none; }
+  .vax-sub-row { display: flex; flex-wrap: wrap; gap: 8px; }
+  .btn.vax-sm { padding: 8px 12px; font-size: 12.5px; font-weight: 700; }
+  .vax-guide { margin: 0; font-size: 13.5px; color: var(--quiet); line-height: 1.5; }
+  .vax-guide.err { color: var(--bad-text); font-weight: 700; }
+
   .toast {
     position: fixed;
     left: 50%;
@@ -625,6 +702,12 @@
       <span class="hero-badge neutral">2027년 기준 반영</span>
     </div>
   </header>
+
+  <!-- 필수 면책 ① 상단 -->
+  <div class="notice" id="topDisclaimer" role="note">
+    <strong>⚖️ 참고용 안내 — 먼저 읽어 주세요</strong>
+    <p>이 도구함의 모든 계산·코스 결과는 <b>참고용</b>입니다. 실제 복지 수급 자격은 소득·재산 조사 결과와 지자체 심사에 따라 달라지며, 대출 금리·청약 가점·예방접종 시기·장소별 영업시간·휴관일·입장료·유모차 동선은 방문·신청 전 <b>공식 기관</b>과 지도 앱에서 꼭 확인하세요.</p>
+  </div>
 
   <nav class="tabs" role="tablist" aria-label="생활 도구 7종">
     <button class="tab active" data-tab="welfare" role="tab" aria-selected="true"><strong>지원금</strong><span>자격·금액</span></button>
@@ -776,10 +859,22 @@
 
     <div class="field">
       <span class="field-label">아기 생년월일</span>
-      <div class="input-box">
-        <input id="v-birth" type="date" aria-label="아기 생년월일">
+      <div class="vax-input-row">
+        <div class="input-box">
+          <input id="v-birth" class="vax-date" type="text" inputmode="numeric" maxlength="10" placeholder="예: 20240515"
+                 autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" enterkeyhint="done"
+                 aria-label="아기 생년월일 8자리 숫자 입력" aria-describedby="v-birth-msg">
+        </div>
+        <span class="vax-cal-wrap" id="v-cal-wrap">
+          <span class="vax-cal-icon" aria-hidden="true">📅</span>
+          <input id="v-birth-picker" class="vax-cal-picker" type="date" min="1900-01-01" aria-label="달력에서 생년월일 고르기">
+        </span>
       </div>
-      <p class="field-hint">입력한 날짜는 서버로 전송되지 않고 화면에서만 계산됩니다.</p>
+      <p id="v-birth-msg" class="vax-dob-msg" role="status" aria-live="polite"></p>
+      <div class="vax-sub-row">
+        <button type="button" class="btn ghost vax-sm" id="v-birth-example">예시 날짜 (2026-06-01)</button>
+      </div>
+      <p class="field-hint">숫자 8자리만 치면 하이픈은 자동으로 들어가고, 8자리가 유효한 날짜가 되면 바로 계산됩니다. 입력한 날짜는 서버로 전송되지 않고 화면에서만 계산됩니다.</p>
     </div>
 
     <div class="result-box" id="v-result"></div>
@@ -1079,11 +1174,12 @@
       </div>
       <div class="gauge-wrap">
         <div class="gauge-track"><div class="gauge-fill" style="width:${fillW}%"></div></div>
-        <div class="gauge-marks">
+        <div class="gauge-marks gauge-marks-3">
           <span class="gauge-mark" style="left:32%">생계 32</span>
-          <span class="gauge-mark" style="left:44%">의료·주거</span>
-          <span class="gauge-mark" style="left:50%">교육·차상위 50</span>
           <span class="gauge-mark" style="left:66%">한부모 66</span>
+          <span class="gauge-mark r2" style="left:40%">의료 40</span>
+          <span class="gauge-mark r2 from-left" style="left:50%">교육·차상위 50</span>
+          <span class="gauge-mark r3" style="left:48%">주거 48</span>
         </div>
       </div>
       <div class="benefit-list">${rows}</div>
@@ -1290,20 +1386,115 @@
     { label: '만 24개월 (일본뇌염 3차)', addM: 24, addD: 0 },
     { label: '만 4~6세 (DTaP·IPV·MMR·일본뇌염 추가)', addM: 48, addD: 0 }
   ];
+  /* ==== VAXDOB-LOGIC:START ==== */
+  // 생년월일 직접 입력 로직(순수 함수만 모음) — baby-vaccine과 같은 규칙. 테스트 스크립트가 이 블록을 그대로 실행해 검증한다.
+  const VAXDOB = (() => {
+    const MIN_YEAR = 1900;
+    const MAX_DIGITS = 8;
+    const DAYS = [31, 28, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31];
+    const MSG = {
+      hint8: '예: 20240515처럼 8자리 숫자로 입력해 주세요.',
+      year: '연도는 1900년 이후로 입력해 주세요.',
+      month: '달은 01~12 사이로 입력해 주세요.',
+      future: '오늘 이후 날짜는 생년월일로 입력할 수 없어요.'
+    };
+    const pad2 = n => (n < 10 ? '0' : '') + n;
+    const digitsOf = s => String(s == null ? '' : s).replace(/\D+/g, '');
+    const isLeap = y => (y % 4 === 0 && y % 100 !== 0) || y % 400 === 0;
+    const daysInMonth = (y, m) => (m === 2 ? (isLeap(y) ? 29 : 28) : (DAYS[m - 1] || 0));
+    function formatDigits(d) {
+      d = digitsOf(d).slice(0, MAX_DIGITS);
+      if (d.length < 4) return d;
+      if (d.length === 4) return d + '-';
+      if (d.length < 6) return d.slice(0, 4) + '-' + d.slice(4);
+      if (d.length === 6) return d.slice(0, 4) + '-' + d.slice(4) + '-';
+      return d.slice(0, 4) + '-' + d.slice(4, 6) + '-' + d.slice(6);
+    }
+    function caretAfterDigits(formatted, digitCount) {
+      if (digitCount <= 0) return 0;
+      let seen = 0, i = 0;
+      for (; i < formatted.length; i++) {
+        const c = formatted.charCodeAt(i);
+        if (c >= 48 && c <= 57) {
+          seen++;
+          if (seen === digitCount) { i++; break; }
+        }
+      }
+      if (formatted.charAt(i) === '-') i++;
+      return Math.min(i, formatted.length);
+    }
+    // 편집 한 번(raw=편집 직후 입력칸 문자열, caret=그때 커서 위치)의 결과를 계산한다.
+    function edit(prev, raw, caret) {
+      raw = String(raw == null ? '' : raw);
+      if (caret == null || caret < 0 || caret > raw.length) caret = raw.length;
+      const prevDigits = prev && prev.digits ? prev.digits : '';
+      const prevValue = prev && prev.value ? prev.value : '';
+      let digitsBefore = digitsOf(raw.slice(0, caret)).length;
+      let digits = digitsOf(raw);
+      if (digits === prevDigits && raw.length < prevValue.length && digitsBefore > 0) {
+        digits = digits.slice(0, digitsBefore - 1) + digits.slice(digitsBefore);
+        digitsBefore -= 1;
+      }
+      if (digits.length > MAX_DIGITS) {
+        digits = digits.slice(0, MAX_DIGITS);
+        if (digitsBefore > MAX_DIGITS) digitsBefore = MAX_DIGITS;
+      }
+      const value = formatDigits(digits);
+      return { value, caret: caretAfterDigits(value, digitsBefore), digits };
+    }
+    // 8자리 숫자를 실제 달력 날짜인지, 오늘(미래)이 아닌지까지 검증한다.
+    function validate(input, todayIso) {
+      let d = digitsOf(input);
+      if (d.length === 0) return { ok: false, code: 'empty', message: '' };
+      if (d.length < MAX_DIGITS) return { ok: false, code: 'incomplete', message: MSG.hint8 + ' (' + d.length + '/8자리)' };
+      d = d.slice(0, MAX_DIGITS);
+      const y = parseInt(d.slice(0, 4), 10);
+      const m = parseInt(d.slice(4, 6), 10);
+      const day = parseInt(d.slice(6, 8), 10);
+      if (y < MIN_YEAR) return { ok: false, code: 'year', message: MSG.year };
+      if (m < 1 || m > 12) return { ok: false, code: 'month', message: MSG.month };
+      const maxDay = daysInMonth(y, m);
+      if (day < 1 || day > maxDay) {
+        return { ok: false, code: 'day', message: y + '년 ' + pad2(m) + '월은 ' + maxDay + '일까지예요. ' + pad2(m) + '월 ' + pad2(day) + '일은 없는 날짜예요.' };
+      }
+      const iso = y + '-' + pad2(m) + '-' + pad2(day);
+      if (todayIso && iso > todayIso) return { ok: false, code: 'future', message: MSG.future };
+      return { ok: true, code: 'ok', iso, year: y, month: m, day, message: y + '년 ' + m + '월 ' + day + '일생으로 계산했어요.' };
+    }
+    return { MIN_YEAR, MAX_DIGITS, MSG, pad2, digitsOf, isLeap, daysInMonth, formatDigits, caretAfterDigits, edit, validate };
+  })();
+  /* ==== VAXDOB-LOGIC:END ==== */
+
   const birthInput = $('#v-birth');
-  const today = new Date();
-  const defBirth = new Date(today.getFullYear() - 1, today.getMonth(), Math.min(28, today.getDate()));
-  birthInput.value = `${defBirth.getFullYear()}-${String(defBirth.getMonth()+1).padStart(2,'0')}-${String(defBirth.getDate()).padStart(2,'0')}`;
+  const birthPicker = $('#v-birth-picker');
+  const birthMsg = $('#v-birth-msg');
+  const birthState = { value: '', digits: '' };
+  let activeBirthIso = '';
+
+  function birthTodayIso() {
+    const n = new Date();
+    return `${n.getFullYear()}-${VAXDOB.pad2(n.getMonth() + 1)}-${VAXDOB.pad2(n.getDate())}`;
+  }
+
+  function setBirthMsg(kind, text) {
+    birthMsg.className = 'vax-dob-msg' + (kind ? ' ' + kind : '');
+    birthMsg.textContent = text || '';
+  }
+
+  function renderVaccineGuide(text, isErr) {
+    $('#v-result').innerHTML = `<p class="vax-guide${isErr ? ' err' : ''}">${text}</p>`;
+  }
 
   function renderVaccine() {
-    if (!birthInput.value) return;
-    const [y, m, d] = birthInput.value.split('-').map(Number);
-    const now0 = new Date(today.getFullYear(), today.getMonth(), today.getDate());
-    const monthsOld = (now0.getFullYear() - y) * 12 + (now0.getMonth() - (m - 1)) - (now0.getDate() < d ? 1 : 0);
+    if (!activeBirthIso) { renderVaccineGuide('생년월일을 입력해 주세요.'); return; }
+    const [y, m, d] = activeBirthIso.split('-').map(Number);
+    const now0 = new Date();
+    const nowDay = new Date(now0.getFullYear(), now0.getMonth(), now0.getDate());
+    const monthsOld = (nowDay.getFullYear() - y) * 12 + (nowDay.getMonth() - (m - 1)) - (nowDay.getDate() < d ? 1 : 0);
 
     const items = VAX_SCHEDULE.map(v => {
       const target = new Date(y, (m - 1) + v.addM, d + v.addD);
-      const diff = Math.round((target - now0) / 86400000);
+      const diff = Math.round((target - nowDay) / 86400000);
       const dateStr = `${target.getFullYear()}.${String(target.getMonth()+1).padStart(2,'0')}.${String(target.getDate()).padStart(2,'0')}`;
       const badge = diff < 0 ? `<span class="status-pill ok">시기 지남</span>`
         : diff === 0 ? `<span class="status-pill warn">오늘!</span>`
@@ -1319,13 +1510,72 @@
     $('#v-result').innerHTML = `
       <div>
         <div class="result-kicker">현재 월령 (만 나이 기준 약)</div>
-        <div class="result-big">생후 ${Math.max(0, monthsOld)}<small>개월</small></div>
+        <div class="result-big">생후 ${monthsOld}<small>개월</small></div>
         <p class="result-sub">이유식 단계·돌 전 금지 식품·개별 체크리스트까지 보려면 아래 <strong>상세 계산기</strong>를 열어 주세요.</p>
       </div>
       <div class="benefit-list">${items}</div>
     `;
   }
-  birthInput.addEventListener('change', renderVaccine);
+
+  // 입력칸의 현재 문자열·커서 위치를 기준으로 하이픈 포맷과 커서를 다시 맞춘다.
+  function reformatBirthInput() {
+    const next = VAXDOB.edit({ value: birthState.value, digits: birthState.digits }, birthInput.value, birthInput.selectionStart);
+    birthState.value = next.value;
+    birthState.digits = next.digits;
+    if (birthInput.value !== next.value) birthInput.value = next.value;
+    try { birthInput.setSelectionRange(next.caret, next.caret); } catch (e) {}
+  }
+
+  // 8자리 날짜를 검증해 계산 결과에 반영한다. 8자리 유효 날짜가 되면 버튼 없이 바로 계산된다.
+  function evaluateBirth() {
+    const digits = birthState.digits;
+    if (!digits.length) {
+      setBirthMsg('', '');
+      activeBirthIso = '';
+      renderVaccine();
+      return;
+    }
+    if (digits.length < VAXDOB.MAX_DIGITS) {
+      setBirthMsg('', VAXDOB.MSG.hint8 + ` (${digits.length}/8자리)`);
+      return;
+    }
+    const v = VAXDOB.validate(digits, birthTodayIso());
+    if (!v.ok) {
+      setBirthMsg('err', v.message);
+      activeBirthIso = '';
+      renderVaccineGuide(v.message, true);
+      return;
+    }
+    setBirthMsg('ok', v.message);
+    birthPicker.value = v.iso;
+    if (activeBirthIso !== v.iso) { activeBirthIso = v.iso; renderVaccine(); }
+  }
+
+  // 유효한 ISO 날짜("YYYY-MM-DD")를 입력칸·달력·계산 결과에 한꺼번에 반영한다.
+  function applyBirthIso(iso) {
+    const digits = VAXDOB.digitsOf(iso).slice(0, VAXDOB.MAX_DIGITS);
+    const v = VAXDOB.validate(digits, birthTodayIso());
+    if (!v.ok) { setBirthMsg('err', v.message); activeBirthIso = ''; renderVaccineGuide(v.message, true); return false; }
+    birthState.digits = digits;
+    birthState.value = v.iso;
+    birthInput.value = v.iso;
+    birthPicker.value = v.iso;
+    setBirthMsg('ok', v.message);
+    activeBirthIso = v.iso;
+    renderVaccine();
+    return true;
+  }
+
+  birthPicker.max = birthTodayIso();
+  birthInput.addEventListener('input', () => { reformatBirthInput(); evaluateBirth(); });
+  birthInput.addEventListener('keydown', e => {
+    if (e.key === 'Enter') { e.preventDefault(); reformatBirthInput(); evaluateBirth(); }
+  });
+  birthPicker.addEventListener('change', () => { if (birthPicker.value) applyBirthIso(birthPicker.value); });
+  $('#v-cal-wrap').addEventListener('click', () => {
+    if (typeof birthPicker.showPicker === 'function') { try { birthPicker.showPicker(); } catch (e) {} }
+  });
+  $('#v-birth-example').addEventListener('click', () => { applyBirthIso('2026-06-01'); });
   renderVaccine();
 
   // ---------------- 5 & 6. 데이트 / 아이 나들이 ----------------

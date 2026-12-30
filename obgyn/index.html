@@ -274,18 +274,57 @@
   .dday-row { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
   .dday-input {
     appearance: none; -webkit-appearance: none;
-    flex: 1 1 170px; min-height: 48px; padding: 0 12px;
+    flex: 1 1 110px; min-width: 0; min-height: 48px; padding: 0 12px;
     border: none; border-radius: var(--radius-sm);
     background: var(--fill); color: var(--text);
     font: inherit; font-size: 16px; font-weight: 700;
+    letter-spacing: 0.02em;
   }
+  .dday-input::placeholder { color: var(--faint); font-weight: 500; letter-spacing: 0; }
   .dday-input:focus { outline: 2px solid var(--key); outline-offset: -2px; }
+  .dday-msg {
+    margin: 0;
+    font-size: 12.5px;
+    font-weight: 600;
+    line-height: 1.45;
+    color: var(--quiet);
+  }
+  .dday-msg.err { color: var(--danger); }
+  .dday-msg.ok { color: var(--ok); }
+  .dday-msg:empty { display: none; }
+  .cal-wrap {
+    position: relative;
+    flex: 0 0 48px;
+    width: 48px;
+    height: 48px;
+    border-radius: var(--radius-sm);
+    background: var(--fill);
+    display: grid;
+    place-items: center;
+    overflow: hidden;
+  }
+  .cal-wrap:focus-within { outline: 2px solid var(--key); outline-offset: -2px; }
+  .cal-icon { font-size: 18px; line-height: 1; pointer-events: none; }
+  .edd-picker {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    margin: 0;
+    padding: 0;
+    border: none;
+    opacity: 0;
+    background: transparent;
+    cursor: pointer;
+    font-size: 16px;
+  }
   .btn {
     appearance: none; border: none; cursor: pointer;
     min-height: 48px; padding: 0 14px; border-radius: var(--radius-sm);
     background: var(--fill); color: var(--text);
     font: inherit; font-size: 14px; font-weight: 700;
   }
+  .btn.btn-sub { min-height: 40px; padding: 0 12px; font-size: 13px; font-weight: 600; color: var(--quiet); }
   .btn-key { background: var(--key); color: var(--on-key); }
   .btn:active { transform: scale(.97); }
   .dday-summary { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
@@ -328,7 +367,7 @@
   </header>
 
   <div class="notice notice-warn" id="topNotice" role="note">
-    <strong>꼭 확인하세요!</strong> 휴·폐업, 분만 업무 중단, 이전, 요금·감면·예약 일정 변동이 있을 수 있어요. 방문·진료·계약 전에 해당 기관에 <strong>전화로 한 번 더</strong> 확인하세요.
+    <strong>꼭 확인하세요!</strong> 휴·폐업, 분만 업무 중단, 이전, 요금·감면·예약 일정 변동이 있을 수 있어요. 방문·진료·계약 전에 해당 기관에 <strong>전화로 한 번 더</strong> 확인하세요. 본 정보는 참고용이며 법적 효력이 없습니다.
   </div>
 
   <section class="filter" aria-label="지역 선택과 검색">
@@ -579,7 +618,7 @@
     var c = x.c, r = x.r;
     var lines = [];
     if (c.fee_2w_krw != null) lines.push('<p class="price">2주(13박 14일) ' + esc(wonToManText(c.fee_2w_krw)) + '<small>기본 이용료</small></p>');
-    if (c.discount) lines.push('<p class="desc"><b>감면</b> ' + esc(c.discount) + '</p>');
+    if (c.discount) lines.push('<p class="desc"><b>감면</b> ' + esc(String(c.discount).replace(/^감면\s*/, '')) + '</p>');
     if (c.note) lines.push('<p class="desc">' + esc(c.note) + '</p>');
     var acts = telBtn(c.phone) + mapBtns(c.name, c.address || '');
     if (c.booking_url) acts += '<a class="act" target="_blank" rel="noopener" href="' + esc(c.booking_url) + '">🔗 예약 페이지</a>';
@@ -801,10 +840,99 @@
   }
 
   // ---------- D-day calculator
+  /* ==== EDDINPUT-LOGIC:START ==== */
+  // 출산예정일 직접 입력 로직(순수 함수만 모음) — 테스트 스크립트가 이 블록을 그대로 실행해 검증한다.
+  var EDDINPUT = (function () {
+    var MIN_YEAR = 1900;
+    var MAX_DIGITS = 8;
+    var DAYS = [31, 28, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31];
+    var MSG = {
+      hint8: '예: 20270315처럼 8자리 숫자로 입력해 주세요.',
+      year: '연도는 1900년 이후로 입력해 주세요.',
+      month: '달은 01~12 사이로 입력해 주세요.'
+    };
+    function pad2(n) { return (n < 10 ? '0' : '') + n; }
+    function digitsOf(s) { return String(s == null ? '' : s).replace(/\D+/g, ''); }
+    function isLeap(y) { return (y % 4 === 0 && y % 100 !== 0) || y % 400 === 0; }
+    function daysInMonth(y, m) {
+      if (m === 2) return isLeap(y) ? 29 : 28;
+      return DAYS[m - 1] || 0;
+    }
+    // 숫자 0~8자리를 "YYYY-MM-DD" 형태로 끊어 준다. 4자리(연도)·6자리(연도+월)가 차면 하이픈을 미리 붙인다.
+    function formatDigits(d) {
+      d = digitsOf(d).slice(0, MAX_DIGITS);
+      if (d.length < 4) return d;
+      if (d.length === 4) return d + '-';
+      if (d.length < 6) return d.slice(0, 4) + '-' + d.slice(4);
+      if (d.length === 6) return d.slice(0, 4) + '-' + d.slice(4) + '-';
+      return d.slice(0, 4) + '-' + d.slice(4, 6) + '-' + d.slice(6);
+    }
+    // 하이픈을 건너뛰고 "숫자 digitCount개 뒤"에 놓일 커서 위치.
+    function caretAfterDigits(formatted, digitCount) {
+      if (digitCount <= 0) return 0;
+      var seen = 0, i = 0;
+      for (; i < formatted.length; i++) {
+        var c = formatted.charCodeAt(i);
+        if (c >= 48 && c <= 57) {
+          seen++;
+          if (seen === digitCount) { i++; break; }
+        }
+      }
+      if (formatted.charAt(i) === '-') i++;
+      return Math.min(i, formatted.length);
+    }
+    // 편집 한 번(raw=편집 직후 입력칸 문자열, caret=그때 커서 위치)의 결과를 계산한다.
+    // 하이픈만 지워진 경우에는 하이픈 앞의 숫자 하나를 함께 지워, 백스페이스가 하이픈에 막히지 않게 한다.
+    function edit(prev, raw, caret) {
+      raw = String(raw == null ? '' : raw);
+      if (caret == null || caret < 0 || caret > raw.length) caret = raw.length;
+      var prevDigits = prev && prev.digits ? prev.digits : '';
+      var prevValue = prev && prev.value ? prev.value : '';
+      var digitsBefore = digitsOf(raw.slice(0, caret)).length;
+      var digits = digitsOf(raw);
+      if (digits === prevDigits && raw.length < prevValue.length && digitsBefore > 0) {
+        digits = digits.slice(0, digitsBefore - 1) + digits.slice(digitsBefore);
+        digitsBefore -= 1;
+      }
+      if (digits.length > MAX_DIGITS) {
+        digits = digits.slice(0, MAX_DIGITS);
+        if (digitsBefore > MAX_DIGITS) digitsBefore = MAX_DIGITS;
+      }
+      var value = formatDigits(digits);
+      return { value: value, caret: caretAfterDigits(value, digitsBefore), digits: digits };
+    }
+    // 8자리 숫자를 실제 달력 날짜인지까지 검증한다. 출산예정일은 미래 날짜도, 이미 지난 날짜(출산 후 경과 확인)도 받는다.
+    function validate(input) {
+      var d = digitsOf(input);
+      if (d.length === 0) return { ok: false, code: 'empty', message: '' };
+      if (d.length < MAX_DIGITS) {
+        return { ok: false, code: 'incomplete', message: MSG.hint8 + ' (' + d.length + '/8자리)' };
+      }
+      d = d.slice(0, MAX_DIGITS);
+      var y = parseInt(d.slice(0, 4), 10);
+      var m = parseInt(d.slice(4, 6), 10);
+      var day = parseInt(d.slice(6, 8), 10);
+      if (y < MIN_YEAR) return { ok: false, code: 'year', message: MSG.year };
+      if (m < 1 || m > 12) return { ok: false, code: 'month', message: MSG.month };
+      var maxDay = daysInMonth(y, m);
+      if (day < 1 || day > maxDay) {
+        return { ok: false, code: 'day', message: y + '년 ' + pad2(m) + '월은 ' + maxDay + '일까지예요. ' + pad2(m) + '월 ' + pad2(day) + '일은 없는 날짜예요.' };
+      }
+      var iso = y + '-' + pad2(m) + '-' + pad2(day);
+      return { ok: true, code: 'ok', iso: iso, year: y, month: m, day: day, message: y + '년 ' + m + '월 ' + day + '일을 출산예정일로 계산했어요.' };
+    }
+    return { MIN_YEAR: MIN_YEAR, MAX_DIGITS: MAX_DIGITS, MSG: MSG, pad2: pad2, digitsOf: digitsOf, isLeap: isLeap, daysInMonth: daysInMonth, formatDigits: formatDigits, caretAfterDigits: caretAfterDigits, edit: edit, validate: validate };
+  })();
+  /* ==== EDDINPUT-LOGIC:END ==== */
+
   function parseYmd(s) {
     var m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(String(s || ''));
     if (!m) return null;
-    return new Date(Number(m[1]), Number(m[2]) - 1, Number(m[3]), 12, 0, 0);
+    var y = Number(m[1]), mo = Number(m[2]), d = Number(m[3]);
+    var dt = new Date(y, mo - 1, d, 12, 0, 0);
+    /* 2027-02-31처럼 없는 날짜가 다음 달로 넘어가지 않게 실제 달력 날짜인지 확인한다 */
+    if (dt.getFullYear() !== y || dt.getMonth() !== mo - 1 || dt.getDate() !== d) return null;
+    return dt;
   }
   function todayNoon() {
     var n = new Date();
@@ -831,27 +959,141 @@
       '<div class="item-name">📅 산후조리원 예약 골든타임 계산기</div>' +
       '<p class="desc">출산예정일을 넣으면 지금 몇 주 차인지, 9구간 예약 타임라인 중 어디쯤인지 알려드려요. 입력한 날짜는 이 휴대폰에만 저장됩니다.</p>' +
       '<div class="dday-row">' +
-        '<input class="dday-input" id="eddInput" type="date" value="' + esc(saved) + '" aria-label="출산예정일">' +
+        '<input class="dday-input" id="eddInput" type="text" inputmode="numeric" maxlength="10" placeholder="예: 20270315" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" enterkeyhint="done" aria-label="출산예정일 8자리 숫자 입력" aria-describedby="eddMsg">' +
         '<button type="button" class="btn btn-key" id="eddCalc">계산하기</button>' +
+        '<span class="cal-wrap" id="eddCalWrap">' +
+          '<span class="cal-icon" aria-hidden="true">📅</span>' +
+          '<input class="edd-picker" id="eddPicker" type="date" aria-label="달력에서 출산예정일 고르기">' +
+        '</span>' +
       '</div>' +
+      '<p id="eddMsg" class="dday-msg" role="status" aria-live="polite"></p>' +
       '<div class="dday-row">' +
-        '<button type="button" class="btn" id="eddExample">예시 날짜 넣기 (2027-03-15)</button>' +
+        '<button type="button" class="btn btn-sub" id="eddExample">예시 날짜 넣기 (2027-03-15)</button>' +
         '<button type="button" class="btn" id="eddClear">지우기</button>' +
       '</div>' +
       '<div id="ddayOut"></div>' +
     '</div>';
     el.innerHTML = html;
 
-    $('eddCalc').addEventListener('click', function () { applyEdd($('eddInput').value, true); });
-    $('eddInput').addEventListener('change', function () { applyEdd($('eddInput').value, true); });
-    $('eddExample').addEventListener('click', function () { $('eddInput').value = '2027-03-15'; applyEdd('2027-03-15', true); });
-    $('eddClear').addEventListener('click', function () {
+    var eddInput = $('eddInput');
+    var eddPicker = $('eddPicker');
+    var eddMsg = $('eddMsg');
+    var eddState = { value: '', digits: '' };
+    var activeEdd = '';
+
+    function setEddMsg(kind, text) {
+      eddMsg.className = 'dday-msg' + (kind ? ' ' + kind : '');
+      eddMsg.textContent = text || '';
+    }
+
+    function clearActiveEdd() {
+      activeEdd = '';
       try { localStorage.removeItem(EDD_KEY); } catch (e) {}
-      $('eddInput').value = '';
+      $('ddayOut').innerHTML = '';
+    }
+
+    // 입력칸의 현재 문자열·커서 위치를 기준으로 하이픈 포맷과 커서를 다시 맞춘다.
+    function reformatInput() {
+      var next = EDDINPUT.edit({ value: eddState.value, digits: eddState.digits }, eddInput.value, eddInput.selectionStart);
+      eddState.value = next.value;
+      eddState.digits = next.digits;
+      if (eddInput.value !== next.value) eddInput.value = next.value;
+      try { eddInput.setSelectionRange(next.caret, next.caret); } catch (e) {}
+    }
+
+    // 입력칸의 8자리 날짜를 검증해 계산 결과에 반영한다. 8자리 유효 날짜가 되면 버튼 없이 바로 계산된다.
+    function evaluateEdd() {
+      var digits = eddState.digits;
+      if (!digits.length) {
+        setEddMsg('', '');
+        if (activeEdd) clearActiveEdd();
+        return;
+      }
+      if (digits.length < EDDINPUT.MAX_DIGITS) {
+        setEddMsg('', EDDINPUT.MSG.hint8 + ' (' + digits.length + '/8자리)');
+        return;
+      }
+      var v = EDDINPUT.validate(digits);
+      if (!v.ok) {
+        setEddMsg('err', v.message);
+        if (activeEdd) clearActiveEdd();
+        return;
+      }
+      setEddMsg('ok', v.message);
+      eddPicker.value = v.iso;
+      if (activeEdd !== v.iso) {
+        activeEdd = v.iso;
+        applyEdd(v.iso, true);
+      }
+    }
+
+    // 유효한 ISO 날짜("YYYY-MM-DD")를 입력칸·달력·저장소·계산 결과에 한꺼번에 반영한다.
+    function applyIso(iso) {
+      var digits = EDDINPUT.digitsOf(iso).slice(0, EDDINPUT.MAX_DIGITS);
+      var v = EDDINPUT.validate(digits);
+      if (!v.ok) { setEddMsg('err', v.message); return false; }
+      eddState.digits = digits;
+      eddState.value = v.iso;
+      eddInput.value = v.iso;
+      eddPicker.value = v.iso;
+      setEddMsg('ok', v.message);
+      activeEdd = v.iso;
+      applyEdd(v.iso, true);
+      return true;
+    }
+
+    eddInput.addEventListener('input', function () { reformatInput(); evaluateEdd(); });
+    eddInput.addEventListener('keydown', function (e) {
+      if (e.key === 'Enter') {
+        e.preventDefault();
+        reformatInput();
+        evaluateEdd();
+      }
+    });
+    $('eddCalc').addEventListener('click', function () {
+      reformatInput();
+      evaluateEdd();
+      if (eddState.digits.length < EDDINPUT.MAX_DIGITS) eddInput.focus();
+    });
+    // 달력 아이콘(보조)에서 고른 날짜
+    eddPicker.addEventListener('change', function () {
+      if (eddPicker.value) applyIso(eddPicker.value);
+    });
+    $('eddCalWrap').addEventListener('click', function () {
+      if (typeof eddPicker.showPicker === 'function') {
+        try { eddPicker.showPicker(); } catch (e) {}
+      }
+    });
+    $('eddExample').addEventListener('click', function () { applyIso('2027-03-15'); });
+    $('eddClear').addEventListener('click', function () {
+      eddState.value = '';
+      eddState.digits = '';
+      eddInput.value = '';
+      eddPicker.value = '';
+      activeEdd = '';
+      setEddMsg('', '');
+      try { localStorage.removeItem(EDD_KEY); } catch (e) {}
       $('ddayOut').innerHTML = '';
     });
 
-    if (saved) applyEdd(saved, false);
+    // 저장된 출산예정일 불러오기 — 예전 저장값도 "YYYY-MM-DD" ISO 형식이라 그대로 호환된다.
+    if (saved) {
+      var savedDigits = EDDINPUT.digitsOf(saved).slice(0, EDDINPUT.MAX_DIGITS);
+      if (savedDigits.length === EDDINPUT.MAX_DIGITS) {
+        var sv = EDDINPUT.validate(savedDigits);
+        eddState.digits = savedDigits;
+        eddState.value = EDDINPUT.formatDigits(savedDigits);
+        eddInput.value = eddState.value;
+        if (sv.ok) {
+          activeEdd = sv.iso;
+          eddPicker.value = sv.iso;
+          setEddMsg('ok', sv.message);
+          applyEdd(sv.iso, false);
+        } else {
+          setEddMsg('err', sv.message);
+        }
+      }
+    }
   }
 
   function applyEdd(val, save) {
@@ -867,20 +1109,20 @@
     var weeks = Math.floor(days / 7), dd = days % 7;
     var toEdd = diffDays(edd, today);
 
-    var stat1, stat2, stat3;
+    var stat1, stat2, stat2Label;
     if (toEdd < 0) {
       stat1 = '출산 후 ' + (-toEdd) + '일';
-      stat2 = (days >= 0 ? Math.floor(days / 7) + '주 ' + (days % 7) + '일' : '-');
-      stat3 = 'D+' + (-toEdd);
+      stat2 = 'D+' + (-toEdd);
+      stat2Label = '출산 후 경과';
     } else {
       stat1 = days >= 0 ? (weeks + '주 ' + dd + '일') : '임신 전';
       stat2 = 'D-' + toEdd;
-      stat3 = (weeks >= 0 && weeks <= 42) ? (weeks + '주차') : '-';
+      stat2Label = '출산예정일까지';
     }
 
     var h = '<div class="dday-summary" style="margin-top:4px">' +
       '<div class="dday-stat"><span>지금 임신 주차</span><b>' + esc(stat1) + '</b></div>' +
-      '<div class="dday-stat"><span>출산예정일까지</span><b>' + esc(stat2) + '</b></div>' +
+      '<div class="dday-stat"><span>' + esc(stat2Label) + '</span><b>' + esc(stat2) + '</b></div>' +
       '<div class="dday-stat"><span>출산예정일</span><b>' + esc(fmt(edd)) + '</b></div>' +
       '</div>';
 

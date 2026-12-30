@@ -952,7 +952,7 @@ var ELECTRIC = (function () {
     var boundary = null, kind = null;
     if (kwh < b[0]) { boundary = b[0]; kind = '2단계 기본요금'; }
     else if (kwh < b[1]) { boundary = b[1]; kind = '3단계 기본요금'; }
-    else if (superOn && kwh < SUPER_USER_THRESHOLD) { boundary = SUPER_USER_THRESHOLD; kind = '슈퍼유저'; }
+    else if (superOn && kwh <= SUPER_USER_THRESHOLD) { boundary = SUPER_USER_THRESHOLD; kind = '슈퍼유저'; }
     if (boundary == null) return null;
     var atB = bill(boundary, opts).total;
     var overB = bill(boundary + 1, opts).total;
@@ -1064,7 +1064,8 @@ var ELECTRIC = (function () {
   function householdDays(kwh) {
     var k = Math.max(0, num(kwh));
     var d = BATTERY.ev.household4DailyKwh;
-    return { daysLow: round2(k / d[1]), daysHigh: round2(k / d[0]), hoursLow: round1(k / d[1] * 24), hoursHigh: round1(k / d[0] * 24) };
+    /* 분 단위 표시가 0.1시간(6분) 사전 반올림으로 과장되지 않도록 시간은 원값으로 돌려준다 */
+    return { daysLow: round2(k / d[1]), daysHigh: round2(k / d[0]), hoursLow: k / d[1] * 24, hoursHigh: k / d[0] * 24 };
   }
   function chargingTime(evKwh, chargerKw) {
     /* 10% → 80%(70% 충전), 충전 효율 90% 이론값 */
@@ -1238,7 +1239,7 @@ var ELECTRIC_UI = (function () {
       var a = E.APPLIANCES[i];
       var perUse = a.kwhPerUse != null;
       var maxT = perUse ? 5 : 24;
-      var stepT = perUse ? 0.5 : 0.05;
+      var stepT = perUse ? 0.5 : (a.hours < 0.5 ? 0.01 : 0.05);
       html += '<div class="appl" data-id="' + a.id + '" data-on="0">' +
         '<div class="appl-top"><b>' + esc(a.name) + '</b><span class="wbadge">' + fmt(a.watts) + 'W' + (perUse ? ' · 1회 ' + a.kwhPerUse + 'kWh' : '') + '</span><span class="kwhval">0kWh/월</span></div>' +
         '<div class="appl-ctrl">' +
@@ -1371,7 +1372,12 @@ var ELECTRIC_UI = (function () {
 
     var notes = [];
     if (nb) {
-      notes.push('다음 경계 <b>' + fmt(nb.boundary) + 'kWh</b>까지 <b>' + fmtKwh(nb.remaining) + 'kWh</b> 남았어요. 경계를 1kWh 넘으면(' + fmt(nb.boundary) + '→' + fmt(nb.boundary + 1) + ') 기본요금 단계가 올라 청구액이 <b>+' + fmt(nb.jump) + '원</b> 뛰어요.');
+      var nbHead = '다음 경계 <b>' + fmt(nb.boundary) + 'kWh</b>' + (nb.remaining > 0 ? '까지 <b>' + fmtKwh(nb.remaining) + 'kWh</b> 남았어요.' : '에 딱 걸쳐 있어요.');
+      if (nb.kind === '슈퍼유저') {
+        notes.push(nbHead + ' ' + fmt(nb.boundary) + 'kWh를 넘으면(' + fmt(nb.boundary) + '→' + fmt(nb.boundary + 1) + ') ' + fmt(nb.boundary + 1) + 'kWh부터 슈퍼유저 단가가 적용돼 청구액이 <b>+' + fmt(nb.jump) + '원</b> 뛰어요.');
+      } else {
+        notes.push(nbHead + ' 경계를 1kWh 넘으면(' + fmt(nb.boundary) + '→' + fmt(nb.boundary + 1) + ') 기본요금 단계가 올라 청구액이 <b>+' + fmt(nb.jump) + '원</b> 뛰어요.');
+      }
     }
     if (r.highVoltageSuperAmbiguous) {
       notes.push('⚠️ ' + esc(r.superNote));
